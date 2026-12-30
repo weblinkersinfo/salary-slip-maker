@@ -18,6 +18,10 @@
     :root {
       --font-main: Arial, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
       --slip-emphasis: #000000;
+      --slip-font-scale: 1;
+      --slip-pad-mul: 1;
+      --slip-border-w: 1px;
+      --slip-outer-border-w: 1.5px;
 
       /* Studio Workbench Tokens */
       --sidebar-bg: #14161a;
@@ -887,9 +891,9 @@
       grid-template-rows: minmax(0, 1fr);
     }
 
-    /* ================= FORM V WAGE SLIP ================= */
+    /* ================= FORM V & TEMPLATE SLIP STYLES ================= */
     .slip {
-      border: 1.5px solid #000;
+      border: var(--slip-outer-border-w) solid #000;
       background: #fff;
       color: #000;
       display: flex;
@@ -908,7 +912,7 @@
 
     .slip-table th,
     .slip-table td {
-      border: 1px solid #000;
+      border: var(--slip-border-w) solid #000;
       vertical-align: middle;
       overflow-wrap: break-word;
       word-break: break-word;
@@ -939,6 +943,62 @@
 
     .slip-title .form-line {
       display: block;
+    }
+
+    .slip-logo {
+      display: block;
+      max-height: calc(18px * var(--slip-font-scale));
+      max-width: 90px;
+      object-fit: contain;
+      margin: 0 auto 2px;
+    }
+
+    .layout-1 .slip-logo {
+      max-height: calc(40px * var(--slip-font-scale));
+      max-width: 150px;
+      margin-bottom: 4px;
+    }
+
+    .slip-header-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .slip-header-flex .slip-logo {
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .slip-header-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .slip-header-meta.is-right {
+      text-align: right;
+    }
+
+    .slip-section-head {
+      background: #f3f4f6;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .slip-net-bar td {
+      background: #f3f4f6;
+      font-weight: 700;
+      border-top: var(--slip-outer-border-w) solid #000;
+      border-bottom: var(--slip-outer-border-w) solid #000;
+    }
+
+    .slip-corp-banner {
+      border-bottom: var(--slip-outer-border-w) solid #000;
+      padding-bottom: 3px;
+      margin-bottom: 3px;
     }
 
     .c-center {
@@ -975,28 +1035,54 @@
       margin-top: auto;
     }
 
-    /* ---------- Scaling per Layout Mode ---------- */
+    .slip-footer.is-dual {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .slip-footer.is-dual .sig-box {
+      flex: 1;
+      border-top: 1px solid #000;
+      padding-top: 2px;
+      min-width: 0;
+    }
+
+    .slip-subhead {
+      font-size: 0.88em;
+      font-weight: 400;
+    }
+
+    .slip-kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* ---------- Scaling per Layout Mode (Pure CSS Variables) ---------- */
     /* 4 Slips / Page */
     .layout-4 .slip {
-      padding: 2mm 2.2mm 1.8mm;
+      padding: calc(2mm * var(--slip-pad-mul)) calc(2.2mm * var(--slip-pad-mul)) calc(1.8mm * var(--slip-pad-mul));
     }
 
     .layout-4 .slip-table th,
     .layout-4 .slip-table td {
-      font-size: 7.4pt;
+      font-size: calc(7.4pt * var(--slip-font-scale));
       line-height: 1.15;
-      padding: 1.4px 3.5px;
+      padding: calc(1.4px * var(--slip-pad-mul)) calc(3.5px * var(--slip-pad-mul));
     }
 
     .layout-4 .slip-title {
-      font-size: 8.2pt;
-      padding: 2.5px 4px !important;
+      font-size: calc(8.2pt * var(--slip-font-scale));
+      padding: calc(2.5px * var(--slip-pad-mul)) calc(4px * var(--slip-pad-mul)) !important;
       line-height: 1.18;
     }
 
     .layout-4 .slip-footer {
-      font-size: 7.2pt;
-      padding: 2.5mm 1.5px 0.5mm;
+      font-size: calc(7.2pt * var(--slip-font-scale));
+      padding: calc(2.5mm * var(--slip-pad-mul)) 1.5px 0.5mm;
     }
 
     .layout-4 .slip.is-compact {
@@ -1005,37 +1091,37 @@
 
     .layout-4 .slip.is-compact .slip-table th,
     .layout-4 .slip.is-compact .slip-table td {
-      font-size: 6.4pt;
+      font-size: calc(6.4pt * var(--slip-font-scale));
       line-height: 1.08;
       padding: 0.9px 2.8px;
     }
 
     .layout-4 .slip.is-compact .slip-title {
-      font-size: 7.2pt;
+      font-size: calc(7.2pt * var(--slip-font-scale));
       padding: 1.5px 3px !important;
       line-height: 1.1;
     }
 
     .layout-4 .slip.is-compact .slip-footer {
-      font-size: 6.5pt;
+      font-size: calc(6.5pt * var(--slip-font-scale));
       padding: 1.5mm 1.5px 0.3mm;
     }
 
     /* 2 Slips / Page */
     .layout-2 .slip {
-      padding: 2mm 4mm 1.8mm;
+      padding: calc(2mm * var(--slip-pad-mul)) calc(4mm * var(--slip-pad-mul)) calc(1.8mm * var(--slip-pad-mul));
     }
 
     .layout-2 .slip-table th,
     .layout-2 .slip-table td {
-      font-size: 7.8pt;
+      font-size: calc(7.8pt * var(--slip-font-scale));
       line-height: 1.15;
-      padding: 1.6px 6px;
+      padding: calc(1.6px * var(--slip-pad-mul)) calc(6px * var(--slip-pad-mul));
     }
 
     .layout-2 .slip-title {
-      font-size: 8.8pt;
-      padding: 2.5px 6px !important;
+      font-size: calc(8.8pt * var(--slip-font-scale));
+      padding: calc(2.5px * var(--slip-pad-mul)) calc(6px * var(--slip-pad-mul)) !important;
       line-height: 1.18;
     }
 
@@ -1056,25 +1142,25 @@
     }
 
     .layout-2 .slip-footer {
-      font-size: 8pt;
-      padding: 5mm 2px 0.5mm;
+      font-size: calc(8pt * var(--slip-font-scale));
+      padding: calc(5mm * var(--slip-pad-mul)) 2px 0.5mm;
     }
 
     /* 1 Slip / Page */
     .layout-1 .slip {
-      padding: 6mm 7mm 5mm;
+      padding: calc(6mm * var(--slip-pad-mul)) calc(7mm * var(--slip-pad-mul)) calc(5mm * var(--slip-pad-mul));
     }
 
     .layout-1 .slip-table th,
     .layout-1 .slip-table td {
-      font-size: 11pt;
+      font-size: calc(11pt * var(--slip-font-scale));
       line-height: 1.35;
-      padding: 5.5px 9px;
+      padding: calc(5.5px * var(--slip-pad-mul)) calc(9px * var(--slip-pad-mul));
     }
 
     .layout-1 .slip-title {
-      font-size: 13pt;
-      padding: 8px 10px !important;
+      font-size: calc(13pt * var(--slip-font-scale));
+      padding: calc(8px * var(--slip-pad-mul)) calc(10px * var(--slip-pad-mul)) !important;
       line-height: 1.35;
     }
 
@@ -1095,8 +1181,613 @@
     }
 
     .layout-1 .slip-footer {
-      font-size: 11pt;
-      padding: 16mm 4px 2mm;
+      font-size: calc(11pt * var(--slip-font-scale));
+      padding: calc(16mm * var(--slip-pad-mul)) 4px 2mm;
+    }
+
+    /* ================= SIDEBAR MODE SWITCHER & DESIGNER PANEL ================= */
+    .sidebar-mode-bar {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--sidebar-border);
+      background: #101216;
+      flex-shrink: 0;
+    }
+
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field textarea {
+      padding: 5px 8px;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      font-family: var(--font-main);
+      font-size: 11.5px;
+      color: var(--sidebar-text);
+      background: var(--sidebar-surface);
+      width: 100%;
+      resize: vertical;
+      min-height: 44px;
+      line-height: 1.35;
+    }
+
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: #1f232b;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sidebar-text);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .designer-row-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo-status {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .designer-field-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #2e333d #14161a;
+    }
+
+    .df-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 3px;
+      padding: 3px 5px;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease;
+    }
+
+    .df-item.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .df-item.is-drop-target {
+      border-color: var(--accent-primary);
+    }
+
+    .df-handle {
+      width: 12px;
+      height: 16px;
+      cursor: grab;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sidebar-dim);
+      font-size: 11px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .df-handle:active {
+      cursor: grabbing;
+    }
+
+    .df-item input[type="checkbox"] {
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .df-label-input {
+      flex: 1;
+      min-width: 0;
+      height: 22px;
+      padding: 1px 5px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-family: var(--font-main);
+      font-size: 11px;
+    }
+
+    .df-label-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: var(--sidebar-bg);
+    }
+
+    .df-item.is-hidden .df-label-input {
+      color: var(--sidebar-dim);
+      text-decoration: line-through;
+    }
+
+    .df-move-group {
+      display: inline-flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .df-move-btn {
+      width: 18px;
+      height: 20px;
+      padding: 0;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 2px;
+      background: #14161a;
+      color: var(--sidebar-muted);
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .df-move-btn:hover:not(:disabled) {
+      background: #2b303a;
+      color: var(--sidebar-text);
+    }
+
+    .df-move-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .tpl-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 3px;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #450a0a;
+    }
+
+    .designer-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 3px;
+      padding: 1px 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ================= DRAW FROM SCRATCH STUDIO ================= */
+    .draw-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .data-chip {
+      font-family: var(--font-main);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: #1e222a;
+      border: 1px solid #2e333d;
+      border-radius: 3px;
+      padding: 3px 6px;
+      cursor: grab;
+      user-select: none;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+    }
+
+    .data-chip:hover {
+      background: #272c36;
+      border-color: var(--accent-primary);
+    }
+
+    .data-chip:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .insp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .insp-grid .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .insp-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .insp-mini-btn {
+      height: 26px;
+      padding: 0 6px;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      background: var(--sidebar-surface);
+      color: var(--sidebar-muted);
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .insp-mini-btn:hover:not(:disabled) {
+      background: #272c36;
+      color: var(--sidebar-text);
+    }
+
+    .insp-mini-btn.is-active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+
+    .insp-mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .draw-color-input {
+      height: 26px;
+      width: 100%;
+      padding: 2px;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      background: var(--sidebar-surface);
+      cursor: pointer;
+    }
+
+    .draw-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .draw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: #181b20;
+      border-bottom: 1px solid #262930;
+      color: #e2e8f0;
+      font-size: 11.5px;
+    }
+
+    .draw-tool-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #101216;
+      border: 1px solid #262930;
+      border-radius: 3px;
+      padding: 2px;
+    }
+
+    .draw-tool-btn {
+      height: 26px;
+      padding: 0 7px;
+      border: 0;
+      border-radius: 2px;
+      background: transparent;
+      color: #94a3b8;
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .draw-tool-btn:hover:not(:disabled) {
+      color: #f1f5f9;
+      background: #1e222a;
+    }
+
+    .draw-tool-btn.is-active {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .draw-tool-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .draw-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 24px 60px;
+      position: relative;
+    }
+
+    .draw-artboard-wrap {
+      position: relative;
+      transform-origin: top center;
+      transition: transform 120ms ease;
+    }
+
+    .draw-artboard {
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+      border: 1px solid #94a3b8;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .draw-artboard.has-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(to right, rgba(100, 116, 139, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, 0.18) 1px, transparent 1px);
+      background-size: 5% 5%, 5% 5%, 1% 1%, 1% 1%;
+    }
+
+    .draw-artboard.tool-pen { cursor: crosshair; }
+    .draw-artboard.tool-box,
+    .draw-artboard.tool-line,
+    .draw-artboard.tool-table { cursor: crosshair; }
+    .draw-artboard.tool-text { cursor: text; }
+    .draw-artboard.tool-eraser { cursor: not-allowed; }
+
+    /* Shared Drawn Slip Render Layer (Used identically in Editor & @media print!) */
+    .drawn-slip-surface {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+      color: #000;
+    }
+
+    .drawn-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .draw-artboard .drawn-svg-layer.is-interactive {
+      pointer-events: none;
+    }
+
+    .drawn-el {
+      position: absolute;
+      box-sizing: border-box;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      line-height: 1.18;
+      z-index: 3;
+    }
+
+    .drawn-el-text,
+    .drawn-el-box {
+      display: flex;
+      align-items: center;
+      padding: 1px 3px;
+      overflow: hidden;
+    }
+
+    .drawn-el-text > .drawn-inner,
+    .drawn-el-box > .drawn-inner {
+      width: 100%;
+      white-space: pre-wrap;
+      outline: none;
+    }
+
+    .drawn-el-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .drawn-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .drawn-table td {
+      padding: 1px 3px;
+      vertical-align: middle;
+      overflow: hidden;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .drawn-table td .cell-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      outline: none;
+      white-space: pre-wrap;
+    }
+
+    /* Binding tag chip preview inside Draw editor */
+    .binding-tag {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px dashed #93c5fd;
+      padding: 0 3px;
+      border-radius: 2px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    /* Editor-only Selection, Handles & Resize Rails */
+    .drawn-el.is-selected {
+      outline: 1.5px solid #2563eb;
+      outline-offset: 0;
+    }
+
+    .drawn-table td.is-cell-selected {
+      background: rgba(37, 99, 235, 0.14) !important;
+      box-shadow: inset 0 0 0 1.5px #2563eb;
+    }
+
+    .drawn-table td.is-drop-cell {
+      box-shadow: inset 0 0 0 2px #059669;
+    }
+
+    .drawn-el.is-drop-cell {
+      outline: 2px dashed #059669;
+    }
+
+    .sel-handle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border: 1.5px solid #2563eb;
+      border-radius: 1px;
+      z-index: 20;
+      box-sizing: border-box;
+    }
+
+    .sel-handle[data-h="nw"] { top: -4px; left: -4px; cursor: nwse-resize; }
+    .sel-handle[data-h="n"]  { top: -4px; left: calc(50% - 4px); cursor: ns-resize; }
+    .sel-handle[data-h="ne"] { top: -4px; right: -4px; cursor: nesw-resize; }
+    .sel-handle[data-h="e"]  { top: calc(50% - 4px); right: -4px; cursor: ew-resize; }
+    .sel-handle[data-h="se"] { bottom: -4px; right: -4px; cursor: nwse-resize; }
+    .sel-handle[data-h="s"]  { bottom: -4px; left: calc(50% - 4px); cursor: ns-resize; }
+    .sel-handle[data-h="sw"] { bottom: -4px; left: -4px; cursor: nesw-resize; }
+    .sel-handle[data-h="w"]  { top: calc(50% - 4px); left: -4px; cursor: ew-resize; }
+
+    .line-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      background: #ffffff;
+      border: 1.5px solid #2563eb;
+      border-radius: 50%;
+      cursor: move;
+      z-index: 20;
+    }
+
+    .tbl-col-resizer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      margin-left: -3px;
+      cursor: col-resize;
+      z-index: 15;
+    }
+
+    .tbl-row-resizer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      margin-top: -3px;
+      cursor: row-resize;
+      z-index: 15;
+    }
+
+    .draw-rubberband {
+      position: absolute;
+      border: 1px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .table-popover {
+      position: absolute;
+      z-index: 60;
+      background: #14161a;
+      color: #f1f5f9;
+      border: 1px solid #2e333d;
+      border-radius: 4px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .table-popover input {
+      width: 44px;
+      height: 24px;
+      padding: 2px 4px;
+      background: #1b1e24;
+      border: 1px solid #2e333d;
+      border-radius: 2px;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      text-align: center;
+    }
+
+    .slip.is-drawn-slip {
+      padding: 0 !important;
+      border: none !important;
     }
 
     /* ================= PRINT MEDIA RULES ================= */
@@ -1120,7 +1811,10 @@
       .controls,
       .canvas-topbar,
       .empty-state,
-      .drag-overlay {
+      .drag-overlay,
+      .draw-workspace,
+      .draw-toolbar,
+      .table-popover {
         display: none !important;
       }
 
@@ -1177,7 +1871,16 @@
         <span class="brand-tag">Rule 44</span>
       </div>
 
+      <div class="sidebar-mode-bar">
+        <div class="segmented-control" id="sidebarModeSwitch" role="group" aria-label="Workspace Mode">
+          <button type="button" class="seg-btn is-active" data-mode="preview">Preview</button>
+          <button type="button" class="seg-btn" data-mode="design">Design</button>
+          <button type="button" class="seg-btn" data-mode="draw">Draw</button>
+        </div>
+      </div>
+
       <div class="sidebar-body">
+        <div class="panel-stack" id="previewPanel">
         <!-- Active File Card -->
         <div class="sidebar-section">
           <span class="section-label">Source Workbook</span>
@@ -1195,6 +1898,14 @@
               <label for="sheetSelect">Sheet:</label>
               <select id="sheetSelect"></select>
             </div>
+          </div>
+        </div>
+
+        <!-- Page Layout Segmented Control -->
+        <div class="sidebar-section">
+          <span class="section-label">Active Slip Template</span>
+          <div class="field">
+            <select id="previewTemplateSelect" aria-label="Active Slip Template"></select>
           </div>
         </div>
 
@@ -1276,6 +1987,211 @@
             </div>
           </div>
         </div>
+        </div><!-- /#previewPanel -->
+
+        <!-- ================= DESIGN YOUR SLIP PANEL ================= -->
+        <div class="panel-stack" id="designerPanel" style="display:none;">
+          <div class="sidebar-section">
+            <span class="section-label">Template Preset</span>
+            <div class="field">
+              <select id="templateSelect" aria-label="Slip Template"></select>
+            </div>
+            <div class="designer-row-inline">
+              <input type="text" id="customTemplateName" placeholder="Name to save template..." style="flex:1;height:28px;padding:3px 7px;border:1px solid var(--sidebar-input-border);border-radius:3px;background:var(--sidebar-surface);color:var(--sidebar-text);font-family:var(--font-main);font-size:11.5px;" />
+              <button type="button" class="btn btn-sm btn-primary" id="saveTemplateBtn">Save</button>
+              <button type="button" class="btn btn-sm btn-danger" id="deleteTemplateBtn" style="display:none;">Del</button>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Header &amp; Footer</span>
+            <div class="field">
+              <label for="tplTitle">Slip Title</label>
+              <input type="text" id="tplTitle" />
+            </div>
+            <div class="field">
+              <label for="tplSubtitle">Subtitle / Rule Line (one per line)</label>
+              <textarea id="tplSubtitle" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label>Signature Layout</label>
+              <div class="segmented-control cols-2" id="tplSigMode" role="group" aria-label="Signature Mode">
+                <button type="button" class="seg-btn is-active" data-sig="single">Single</button>
+                <button type="button" class="seg-btn" data-sig="dual">Dual</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tplSigPrimary">Authorized Signature Label</label>
+              <input type="text" id="tplSigPrimary" />
+            </div>
+            <div class="field" id="tplSigEmployeeWrap" style="display:none;">
+              <label for="tplSigEmployee">Employee Signature Label</label>
+              <input type="text" id="tplSigEmployee" />
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Company Logo (Optional)</span>
+            <div class="designer-row-inline">
+              <span class="logo-status" id="tplLogoStatus">No logo</span>
+              <button type="button" class="btn-replace" id="tplLogoUploadBtn">Upload</button>
+              <button type="button" class="btn-replace" id="tplLogoRemoveBtn" style="display:none;">Clear</button>
+              <input type="file" id="tplLogoInput" class="sr-only-file" accept="image/*" />
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Style Controls</span>
+            <div class="field">
+              <label for="tplFontScale">Font Scale</label>
+              <div class="slider-row">
+                <input type="range" id="tplFontScale" min="85" max="120" step="1" value="100" />
+                <span class="slider-val" id="tplFontScaleVal">100%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Cell Padding</label>
+              <div class="segmented-control" id="tplPaddingMode" role="group" aria-label="Cell Padding">
+                <button type="button" class="seg-btn" data-pad="compact">Compact</button>
+                <button type="button" class="seg-btn is-active" data-pad="normal">Normal</button>
+                <button type="button" class="seg-btn" data-pad="roomy">Roomy</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Border Weight</label>
+              <div class="segmented-control" id="tplBorderWidth" role="group" aria-label="Border Weight">
+                <button type="button" class="seg-btn" data-border="0.5px">0.5px</button>
+                <button type="button" class="seg-btn is-active" data-border="1px">1px</button>
+                <button type="button" class="seg-btn" data-border="1.5px">1.5px</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Print Ink Mode</label>
+              <div class="segmented-control cols-2" id="tplInkMode" role="group" aria-label="Print Ink Mode">
+                <button type="button" class="seg-btn is-active" data-ink="black">Pure Black</button>
+                <button type="button" class="seg-btn" data-ink="black-red">Black + Red</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Fields · Visibility, Labels &amp; Order</span>
+            <div class="designer-field-list" id="tplFieldList"></div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Share &amp; Reset</span>
+            <div class="tpl-action-grid">
+              <button type="button" class="btn btn-sm" id="exportTemplateBtn">Export JSON</button>
+              <button type="button" class="btn btn-sm" id="importTemplateBtn">Import JSON</button>
+              <input type="file" id="importTemplateInput" class="sr-only-file" accept=".json,application/json" />
+              <button type="button" class="btn btn-sm" id="resetTemplateBtn" style="grid-column:1 / -1;">Reset to Default</button>
+            </div>
+          </div>
+        </div><!-- /#designerPanel -->
+
+        <!-- ================= DRAW FROM SCRATCH SIDEBAR PANEL ================= -->
+        <div class="panel-stack" id="drawPanel" style="display:none;">
+          <div class="sidebar-section">
+            <span class="section-label">Saved Drawn Slips</span>
+            <div class="field">
+              <select id="drawnTemplateSelect" aria-label="Saved Drawn Templates">
+                <option value="">— New Blank Slip —</option>
+              </select>
+            </div>
+            <div class="designer-row-inline">
+              <input type="text" id="drawnTemplateName" placeholder="Drawing name..." style="flex:1;height:28px;padding:3px 7px;border:1px solid var(--sidebar-input-border);border-radius:3px;background:var(--sidebar-surface);color:var(--sidebar-text);font-family:var(--font-main);font-size:11.5px;" />
+              <button type="button" class="btn btn-sm btn-primary" id="drawSaveBtn">Save</button>
+              <button type="button" class="btn btn-sm btn-danger" id="drawDeleteBtn" style="display:none;">Del</button>
+            </div>
+            <div class="tpl-action-grid">
+              <button type="button" class="btn btn-sm" id="drawExportBtn">Export JSON</button>
+              <button type="button" class="btn btn-sm" id="drawImportBtn">Import JSON</button>
+              <input type="file" id="drawImportInput" class="sr-only-file" accept=".json,application/json" />
+              <button type="button" class="btn btn-sm btn-danger" id="drawClearBtn" style="grid-column:1 / -1;">Clear Canvas</button>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="section-label">Data Fields (Drag onto Canvas or Cell)</span>
+            <div class="draw-chip-grid" id="drawDataChips"></div>
+          </div>
+
+          <div class="sidebar-section" id="drawInspector">
+            <span class="section-label">Properties</span>
+            <div id="drawInspectorEmpty" style="font-size:11px;color:var(--sidebar-dim);">
+              Select an element, table cell, or line on the canvas to edit properties.
+            </div>
+            <div id="drawInspectorBody" style="display:none;flex-direction:column;gap:7px;">
+              <div class="field" id="inspBindWrap">
+                <label for="inspBinding">Data Binding</label>
+                <select id="inspBinding"></select>
+              </div>
+              <div class="insp-grid" id="inspTextProps">
+                <div class="field">
+                  <label for="inspFontSize">Font (px)</label>
+                  <input type="number" id="inspFontSize" min="6" max="48" step="0.5" value="10" style="height:26px;padding:2px 6px;border:1px solid var(--sidebar-input-border);border-radius:3px;background:var(--sidebar-surface);color:var(--sidebar-text);font-size:11.5px;" />
+                </div>
+                <div class="field">
+                  <label>Weight &amp; Align</label>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+                    <button type="button" class="insp-mini-btn" id="inspBoldBtn" title="Bold">B</button>
+                    <button type="button" class="insp-mini-btn" data-dalign="left" title="Align Left">L</button>
+                    <button type="button" class="insp-mini-btn" data-dalign="center" title="Align Center">C</button>
+                    <button type="button" class="insp-mini-btn" data-dalign="right" title="Align Right">R</button>
+                  </div>
+                </div>
+              </div>
+              <div class="insp-grid" id="inspStrokeProps">
+                <div class="field">
+                  <label for="inspBorderW">Border / Line (px)</label>
+                  <select id="inspBorderW">
+                    <option value="0">0px</option>
+                    <option value="0.5">0.5px</option>
+                    <option value="1">1px</option>
+                    <option value="1.5">1.5px</option>
+                    <option value="2">2px</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inspLineStyle">Line Style</label>
+                  <select id="inspLineStyle">
+                    <option value="solid">Solid</option>
+                    <option value="dashed">Dashed</option>
+                  </select>
+                </div>
+                <div class="field" id="inspFillWrap">
+                  <label for="inspFill">Fill</label>
+                  <select id="inspFill">
+                    <option value="transparent">Transparent</option>
+                    <option value="#ffffff">White</option>
+                    <option value="#f3f4f6">Light Gray</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inspColor">Ink Color</label>
+                  <input type="color" id="inspColor" class="draw-color-input" value="#000000" />
+                </div>
+              </div>
+              <div id="inspTableOps" style="display:none;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid var(--sidebar-border);">
+                <span class="section-label">Table Cell Tools</span>
+                <div class="insp-grid">
+                  <button type="button" class="insp-mini-btn" id="tblMergeBtn">Merge Cells</button>
+                  <button type="button" class="insp-mini-btn" id="tblSplitBtn">Split Cell</button>
+                  <button type="button" class="insp-mini-btn" id="tblAddRowBtn">+ Row</button>
+                  <button type="button" class="insp-mini-btn" id="tblAddColBtn">+ Col</button>
+                </div>
+                <div style="font-size:10px;color:var(--sidebar-dim);line-height:1.3;">Shift+click cells to select multiple for Merge. Drag inner borders to resize.</div>
+              </div>
+              <div class="insp-row-3" style="padding-top:4px;border-top:1px solid var(--sidebar-border);">
+                <button type="button" class="insp-mini-btn" id="inspFrontBtn">Front</button>
+                <button type="button" class="insp-mini-btn" id="inspBackBtn">Back</button>
+                <button type="button" class="insp-mini-btn" id="inspDupBtn">Copy</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" id="inspDeleteBtn">Delete Selected</button>
+            </div>
+          </div>
+        </div><!-- /#drawPanel -->
       </div>
 
       <div class="sidebar-footer">
@@ -1322,6 +2238,61 @@
           </div>
         </section>
       </main>
+
+      <!-- ================= DRAW FROM SCRATCH WORKSPACE ================= -->
+      <div class="draw-workspace" id="drawWorkspace" style="display:none;">
+        <div class="draw-toolbar" id="drawToolbar">
+          <div class="draw-tool-group" id="drawTools">
+            <button type="button" class="draw-tool-btn is-active" data-tool="select" title="Select / Move / Resize (V)">Select (V)</button>
+            <button type="button" class="draw-tool-btn" data-tool="box" title="Draw Box / Cell (R)">Box (R)</button>
+            <button type="button" class="draw-tool-btn" data-tool="line" title="Draw Line (L)">Line (L)</button>
+            <button type="button" class="draw-tool-btn" data-tool="table" title="Draw Table Grid (T)">Table (T)</button>
+            <button type="button" class="draw-tool-btn" data-tool="text" title="Text Label (X)">Text (X)</button>
+            <button type="button" class="draw-tool-btn" data-tool="pen" title="Freehand Pen (P)">Pen (P)</button>
+            <button type="button" class="draw-tool-btn" data-tool="eraser" title="Eraser (E)">Erase (E)</button>
+            <button type="button" class="draw-tool-btn" data-tool="image" title="Upload Logo / Stamp (I)">Image (I)</button>
+            <input type="file" id="drawImageInput" class="sr-only-file" accept="image/*" />
+          </div>
+
+          <div class="draw-tool-group">
+            <button type="button" class="draw-tool-btn" id="drawUndoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+            <button type="button" class="draw-tool-btn" id="drawRedoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+          </div>
+
+          <div class="draw-tool-group" id="drawAspectGroup" title="Slip Aspect Ratio">
+            <button type="button" class="draw-tool-btn is-active" data-aspect="layout-4">4/Pg</button>
+            <button type="button" class="draw-tool-btn" data-aspect="layout-2">2/Pg</button>
+            <button type="button" class="draw-tool-btn" data-aspect="layout-1">1/Pg</button>
+          </div>
+
+          <div class="draw-tool-group" id="drawZoomGroup">
+            <button type="button" class="draw-tool-btn" data-zoom="0.75">75%</button>
+            <button type="button" class="draw-tool-btn is-active" data-zoom="1">100%</button>
+            <button type="button" class="draw-tool-btn" data-zoom="1.25">125%</button>
+          </div>
+
+          <div class="draw-tool-group">
+            <button type="button" class="draw-tool-btn is-active" id="drawGridToggle">Grid</button>
+            <button type="button" class="draw-tool-btn is-active" id="drawSnapToggle">Snap</button>
+          </div>
+
+          <div class="draw-tool-group" style="margin-left:auto;">
+            <button type="button" class="draw-tool-btn" id="drawRealDataToggle">Preview With Real Data</button>
+          </div>
+        </div>
+
+        <div class="draw-stage" id="drawStage">
+          <div class="draw-artboard-wrap" id="drawArtboardWrap">
+            <div class="draw-artboard has-grid tool-select" id="drawArtboard"></div>
+          </div>
+          <div class="table-popover" id="tableGridPopover" style="display:none;">
+            <label>Rows <input type="number" id="tblPopRows" min="1" max="20" value="3" /></label>
+            <label>Cols <input type="number" id="tblPopCols" min="1" max="10" value="3" /></label>
+            <button type="button" class="btn btn-sm btn-primary" id="tblPopCreateBtn">Insert</button>
+            <button type="button" class="btn btn-sm" id="tblPopCancelBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1331,6 +2302,10 @@
 
       /* ================= STATE ================= */
       const PREFS_KEY = "formv_wage_slip_prefs_v1";
+      const CUSTOM_TEMPLATES_KEY = "wageSlipCustomTemplates";
+      const DRAWN_TEMPLATES_KEY = "wageSlipDrawnTemplates";
+      const ACTIVE_TEMPLATE_KEY = "wageSlipActiveTemplateId";
+
       const state = {
         workbook: null,
         activeSheetName: "",
@@ -1338,6 +2313,9 @@
         uanMatchedCount: 0,
         roundMode: "decimals",
         reconcileRounding: false,
+        sidebarMode: "preview", // "preview" | "design" | "draw"
+        customTemplates: [],
+        drawnTemplates: [],
         metaDirty: {
           establishment: false,
           address: false,
@@ -1381,7 +2359,85 @@
         roundingSegmented: document.getElementById("roundingSegmented"),
         reconcileWrap: document.getElementById("reconcileWrap"),
         reconcileToggle: document.getElementById("reconcileToggle"),
-        dragOverlay: document.getElementById("dragOverlay")
+        dragOverlay: document.getElementById("dragOverlay"),
+        sidebarModeSwitch: document.getElementById("sidebarModeSwitch"),
+        previewPanel: document.getElementById("previewPanel"),
+        designerPanel: document.getElementById("designerPanel"),
+        templateSelect: document.getElementById("templateSelect"),
+        customTemplateName: document.getElementById("customTemplateName"),
+        saveTemplateBtn: document.getElementById("saveTemplateBtn"),
+        deleteTemplateBtn: document.getElementById("deleteTemplateBtn"),
+        tplTitle: document.getElementById("tplTitle"),
+        tplSubtitle: document.getElementById("tplSubtitle"),
+        tplSigMode: document.getElementById("tplSigMode"),
+        tplSigPrimary: document.getElementById("tplSigPrimary"),
+        tplSigEmployeeWrap: document.getElementById("tplSigEmployeeWrap"),
+        tplSigEmployee: document.getElementById("tplSigEmployee"),
+        tplLogoStatus: document.getElementById("tplLogoStatus"),
+        tplLogoUploadBtn: document.getElementById("tplLogoUploadBtn"),
+        tplLogoRemoveBtn: document.getElementById("tplLogoRemoveBtn"),
+        tplLogoInput: document.getElementById("tplLogoInput"),
+        tplFontScale: document.getElementById("tplFontScale"),
+        tplFontScaleVal: document.getElementById("tplFontScaleVal"),
+        tplPaddingMode: document.getElementById("tplPaddingMode"),
+        tplBorderWidth: document.getElementById("tplBorderWidth"),
+        tplInkMode: document.getElementById("tplInkMode"),
+        tplFieldList: document.getElementById("tplFieldList"),
+        exportTemplateBtn: document.getElementById("exportTemplateBtn"),
+        importTemplateBtn: document.getElementById("importTemplateBtn"),
+        importTemplateInput: document.getElementById("importTemplateInput"),
+        resetTemplateBtn: document.getElementById("resetTemplateBtn"),
+        previewTemplateSelect: document.getElementById("previewTemplateSelect"),
+        drawPanel: document.getElementById("drawPanel"),
+        drawWorkspace: document.getElementById("drawWorkspace"),
+        drawnTemplateSelect: document.getElementById("drawnTemplateSelect"),
+        drawnTemplateName: document.getElementById("drawnTemplateName"),
+        drawSaveBtn: document.getElementById("drawSaveBtn"),
+        drawDeleteBtn: document.getElementById("drawDeleteBtn"),
+        drawExportBtn: document.getElementById("drawExportBtn"),
+        drawImportBtn: document.getElementById("drawImportBtn"),
+        drawImportInput: document.getElementById("drawImportInput"),
+        drawClearBtn: document.getElementById("drawClearBtn"),
+        drawDataChips: document.getElementById("drawDataChips"),
+        drawInspectorEmpty: document.getElementById("drawInspectorEmpty"),
+        drawInspectorBody: document.getElementById("drawInspectorBody"),
+        inspBindWrap: document.getElementById("inspBindWrap"),
+        inspBinding: document.getElementById("inspBinding"),
+        inspTextProps: document.getElementById("inspTextProps"),
+        inspFontSize: document.getElementById("inspFontSize"),
+        inspBoldBtn: document.getElementById("inspBoldBtn"),
+        inspStrokeProps: document.getElementById("inspStrokeProps"),
+        inspBorderW: document.getElementById("inspBorderW"),
+        inspLineStyle: document.getElementById("inspLineStyle"),
+        inspFillWrap: document.getElementById("inspFillWrap"),
+        inspFill: document.getElementById("inspFill"),
+        inspColor: document.getElementById("inspColor"),
+        inspTableOps: document.getElementById("inspTableOps"),
+        tblMergeBtn: document.getElementById("tblMergeBtn"),
+        tblSplitBtn: document.getElementById("tblSplitBtn"),
+        tblAddRowBtn: document.getElementById("tblAddRowBtn"),
+        tblAddColBtn: document.getElementById("tblAddColBtn"),
+        inspFrontBtn: document.getElementById("inspFrontBtn"),
+        inspBackBtn: document.getElementById("inspBackBtn"),
+        inspDupBtn: document.getElementById("inspDupBtn"),
+        inspDeleteBtn: document.getElementById("inspDeleteBtn"),
+        drawTools: document.getElementById("drawTools"),
+        drawImageInput: document.getElementById("drawImageInput"),
+        drawUndoBtn: document.getElementById("drawUndoBtn"),
+        drawRedoBtn: document.getElementById("drawRedoBtn"),
+        drawAspectGroup: document.getElementById("drawAspectGroup"),
+        drawZoomGroup: document.getElementById("drawZoomGroup"),
+        drawGridToggle: document.getElementById("drawGridToggle"),
+        drawSnapToggle: document.getElementById("drawSnapToggle"),
+        drawRealDataToggle: document.getElementById("drawRealDataToggle"),
+        drawStage: document.getElementById("drawStage"),
+        drawArtboardWrap: document.getElementById("drawArtboardWrap"),
+        drawArtboard: document.getElementById("drawArtboard"),
+        tableGridPopover: document.getElementById("tableGridPopover"),
+        tblPopRows: document.getElementById("tblPopRows"),
+        tblPopCols: document.getElementById("tblPopCols"),
+        tblPopCreateBtn: document.getElementById("tblPopCreateBtn"),
+        tblPopCancelBtn: document.getElementById("tblPopCancelBtn")
       };
 
       function loadSavedPrefs() {
@@ -2579,21 +3635,546 @@
         }
       }
 
-      function buildSlipHtml(w, meta) {
-        const designation = w.rawDesignation || meta.designation;
+      /* ================= TEMPLATE SCHEMAS & DESIGNER ENGINE ================= */
+      const DEFAULT_FIELD_ORDER = [
+        { key: "issueDate", label: "दिल्याची तारीख:-", visible: true, group: "meta" },
+        { key: "establishment", label: "आस्थापनेचे नाव:-", visible: true, group: "meta" },
+        { key: "address", label: "पत्ता:-", visible: true, group: "meta" },
+        { key: "monthPeriod", label: "कालावधी:-", visible: true, group: "meta" },
+        { key: "name", label: "कर्मचाऱ्याचे नाव:-", visible: true, group: "info", sr: "१" },
+        { key: "fatherName", label: "वडिलांचे / पतीचे / नाव", visible: true, group: "info", sr: "२" },
+        { key: "designation", label: "पदनाम:-", visible: true, group: "info", sr: "३" },
+        { key: "gender", label: "Gender", visible: true, group: "info", sr: "" },
+        { key: "uan", label: "UAN NO.", visible: true, group: "info", sr: "४" },
+        { key: "bankAc", label: "बँक खाते क्रमांक:-", visible: true, group: "info", sr: "५" },
+        { key: "wagePeriod", label: "वेतन कालावधी:-", visible: true, group: "info", sr: "६" },
+        { key: "basicGross", label: "प्रदेय असलेल्या वेतनाचा दर:-", visible: true, group: "rate", sr: "७" },
+        { key: "basic", label: "(क) मुलभूत वेतन", visible: true, group: "earning_sub", sr: "" },
+        { key: "da", label: "(ख) महागाई भत्ता", visible: true, group: "earning_sub", sr: "" },
+        { key: "allowances", label: "(ग) भत्ते", visible: true, group: "earning_sub", sr: "" },
+        { key: "workDays", label: "एकूण उपस्थित / केलेल्या कामाचे एकक", visible: true, group: "attendance", sr: "८" },
+        { key: "overtime", label: "अतिकालिक वेतन:-", visible: true, group: "earning", sr: "९" },
+        { key: "monthlyPay", label: "एकूण प्रदेय वेतन:-", visible: true, group: "gross", sr: "१०" },
+        { key: "totalDeductions", label: "एकूण कपाती:-", visible: true, group: "ded_total", sr: "११" },
+        { key: "epf", label: "(क) EPF", visible: true, group: "ded_sub", sr: "" },
+        { key: "esic", label: "(ख) ESIC", visible: true, group: "ded_sub", sr: "" },
+        { key: "pt", label: "(ग) PROFESSIONAL TAX", visible: true, group: "ded_sub", sr: "" },
+        { key: "otherDed", label: "(घ) OTHER", visible: true, group: "ded_sub", sr: "" },
+        { key: "netPay", label: "प्रदान केलेली निव्वळ रक्कम", visible: true, group: "net", sr: "१२" }
+      ];
+
+      const DESIGNER_SAMPLE_WORKER = {
+        id: -1,
+        name: "ANIL MOHAN YADAV",
+        fatherName: "MOHAN YADAV",
+        gender: "MALE",
+        rawDesignation: "UNSKILLED LABOUR",
+        uan: "101317666184",
+        bankAc: "00091001000944",
+        workDays: 26,
+        basic: 10000,
+        da: 7514,
+        allowances: null,
+        overtime: null,
+        basicGross: 17514,
+        monthlyPay: 17514,
+        epf: 1800,
+        esic: 112.5,
+        pt: 200,
+        otherDed: null,
+        totalDeductions: 2112.5,
+        netPay: 15401.5,
+        issueDate: "18.12.2026",
+        establishment: "YASHSHREE ENTERPRISES",
+        address: "SOLAPUR",
+        monthPeriod: "Nov-26",
+        wagePeriod: "०१.११.२०२६ ते ३०.११.२०२६"
+      };
+
+      const DESIGNER_SAMPLE_META = {
+        establishment: "YASHSHREE ENTERPRISES",
+        address: "SOLAPUR",
+        issueDate: "18.12.2026",
+        monthPeriod: "Nov-26",
+        wagePeriod: "०१.११.२०२६ ते ३०.११.२०२६",
+        designation: "UNSKILLED LABOUR"
+      };
+
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      function makeEnglishFields(overrides) {
+        const labels = {
+          issueDate: "Issue Date",
+          establishment: "Company",
+          address: "Address",
+          monthPeriod: "Month",
+          name: "Employee Name",
+          fatherName: "Father / Husband Name",
+          designation: "Designation",
+          gender: "Gender",
+          uan: "UAN NO.",
+          bankAc: "Bank A/C No.",
+          wagePeriod: "Wage Period",
+          basicGross: "Wage Rate",
+          basic: "Basic Wage",
+          da: "DA / Spl. Allowance",
+          allowances: "Other Allowances",
+          workDays: "Work Days",
+          overtime: "Overtime",
+          monthlyPay: "Gross Earnings",
+          totalDeductions: "Total Deductions",
+          epf: "EPF",
+          esic: "ESIC",
+          pt: "Professional Tax",
+          otherDed: "Other Deduction",
+          netPay: "Net Payable"
+        };
+        return DEFAULT_FIELD_ORDER.map((f) => {
+          const ov = overrides && overrides[f.key];
+          return {
+            ...f,
+            label: (ov && ov.label !== undefined) ? ov.label : labels[f.key],
+            visible: (ov && typeof ov.visible === "boolean") ? ov.visible : f.visible
+          };
+        });
+      }
+
+      const BUILTIN_TEMPLATES = [
+        {
+          id: "form-v-classic",
+          name: "Form V Classic (Marathi)",
+          layoutType: "form-v-classic",
+          isCustom: false,
+          header: {
+            title: "नमुना - पाच",
+            subtitle: "(नियम ४४ पहा)\nवेतन चिठ्ठी (WAGE SLIP)",
+            logoDataUrl: ""
+          },
+          footer: {
+            signatureMode: "single",
+            primarySignature: "नियोक्त्याची / वेतन देणाऱ्या अधिकाऱ्याची स्वाक्षरी",
+            employeeSignature: "कर्मचाऱ्याची स्वाक्षरी"
+          },
+          style: {
+            fontScale: 100,
+            paddingMode: "normal",
+            borderWidth: "1px",
+            inkMode: "black"
+          },
+          fields: cloneObj(DEFAULT_FIELD_ORDER)
+        },
+        {
+          id: "modern-split",
+          name: "Modern Split (Earnings | Deductions)",
+          layoutType: "modern-split",
+          isCustom: false,
+          header: {
+            title: "PAYSLIP",
+            subtitle: "Monthly Wage Statement",
+            logoDataUrl: ""
+          },
+          footer: {
+            signatureMode: "single",
+            primarySignature: "Authorized Signatory",
+            employeeSignature: "Employee Signature"
+          },
+          style: {
+            fontScale: 96,
+            paddingMode: "normal",
+            borderWidth: "1px",
+            inkMode: "black"
+          },
+          fields: makeEnglishFields()
+        },
+        {
+          id: "minimal-compact",
+          name: "Minimal Compact (Core Fields)",
+          layoutType: "minimal-compact",
+          isCustom: false,
+          header: {
+            title: "WAGE SLIP",
+            subtitle: "Summary Statement",
+            logoDataUrl: ""
+          },
+          footer: {
+            signatureMode: "single",
+            primarySignature: "Authorized Signatory",
+            employeeSignature: "Employee Signature"
+          },
+          style: {
+            fontScale: 104,
+            paddingMode: "roomy",
+            borderWidth: "1px",
+            inkMode: "black"
+          },
+          fields: makeEnglishFields({
+            fatherName: { visible: false },
+            gender: { visible: false },
+            uan: { visible: false },
+            bankAc: { visible: false },
+            wagePeriod: { visible: false },
+            basicGross: { visible: false },
+            basic: { visible: false },
+            da: { visible: false },
+            allowances: { visible: false },
+            overtime: { visible: false },
+            epf: { visible: false },
+            esic: { visible: false },
+            pt: { visible: false },
+            otherDed: { visible: false }
+          })
+        },
+        {
+          id: "corporate-detailed",
+          name: "Corporate Detailed (Dual Signature)",
+          layoutType: "corporate-detailed",
+          isCustom: false,
+          header: {
+            title: "SALARY SLIP",
+            subtitle: "Form V · Rule 44 Wage Statement",
+            logoDataUrl: ""
+          },
+          footer: {
+            signatureMode: "dual",
+            primarySignature: "Authorized Signatory",
+            employeeSignature: "Employee Signature"
+          },
+          style: {
+            fontScale: 94,
+            paddingMode: "normal",
+            borderWidth: "1px",
+            inkMode: "black"
+          },
+          fields: makeEnglishFields()
+        }
+      ];
+
+      let currentTemplate = cloneObj(BUILTIN_TEMPLATES[0]);
+
+      function normalizeTemplateSchema(raw) {
+        if (!raw || typeof raw !== "object") return cloneObj(BUILTIN_TEMPLATES[0]);
+        const validLayouts = ["form-v-classic", "modern-split", "minimal-compact", "corporate-detailed"];
+        const layoutType = validLayouts.includes(raw.layoutType) ? raw.layoutType : "form-v-classic";
+        const base = BUILTIN_TEMPLATES.find((t) => t.id === layoutType) || BUILTIN_TEMPLATES[0];
+
+        const mergedFields = [];
+        const seen = new Set();
+        const incomingFields = Array.isArray(raw.fields) ? raw.fields : [];
+        for (const inf of incomingFields) {
+          if (!inf || !inf.key || seen.has(inf.key)) continue;
+          const def = DEFAULT_FIELD_ORDER.find((f) => f.key === inf.key);
+          if (!def) continue;
+          seen.add(inf.key);
+          mergedFields.push({
+            key: def.key,
+            label: typeof inf.label === "string" ? inf.label : def.label,
+            visible: typeof inf.visible === "boolean" ? inf.visible : def.visible,
+            group: def.group,
+            sr: def.sr || ""
+          });
+        }
+        for (const def of base.fields) {
+          if (!seen.has(def.key)) mergedFields.push(cloneObj(def));
+        }
+
+        const fontScale = Math.min(120, Math.max(85, parseInt(raw.style && raw.style.fontScale, 10) || base.style.fontScale));
+        const paddingMode = ["compact", "normal", "roomy"].includes(raw.style && raw.style.paddingMode) ? raw.style.paddingMode : "normal";
+        const borderWidth = ["0.5px", "1px", "1.5px"].includes(raw.style && raw.style.borderWidth) ? raw.style.borderWidth : "1px";
+        const inkMode = ["black", "black-red"].includes(raw.style && raw.style.inkMode) ? raw.style.inkMode : "black";
+
+        return {
+          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : "imported-" + Date.now(),
+          name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : "Custom Template",
+          layoutType,
+          isCustom: Boolean(raw.isCustom),
+          header: {
+            title: raw.header && typeof raw.header.title === "string" ? raw.header.title : base.header.title,
+            subtitle: raw.header && typeof raw.header.subtitle === "string" ? raw.header.subtitle : base.header.subtitle,
+            logoDataUrl: raw.header && typeof raw.header.logoDataUrl === "string" ? raw.header.logoDataUrl : ""
+          },
+          footer: {
+            signatureMode: raw.footer && raw.footer.signatureMode === "dual" ? "dual" : "single",
+            primarySignature: raw.footer && typeof raw.footer.primarySignature === "string" ? raw.footer.primarySignature : base.footer.primarySignature,
+            employeeSignature: raw.footer && typeof raw.footer.employeeSignature === "string" ? raw.footer.employeeSignature : base.footer.employeeSignature
+          },
+          style: { fontScale, paddingMode, borderWidth, inkMode },
+          fields: mergedFields
+        };
+      }
+
+      function loadCustomTemplatesFromStorage() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_TEMPLATES_KEY);
+          if (!raw) {
+            state.customTemplates = [];
+            return;
+          }
+          const arr = JSON.parse(raw);
+          state.customTemplates = Array.isArray(arr)
+            ? arr.map((item) => ({ ...normalizeTemplateSchema(item), isCustom: true }))
+            : [];
+        } catch (e) {
+          state.customTemplates = [];
+        }
+      }
+
+      function saveCustomTemplatesToStorage() {
+        try {
+          localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(state.customTemplates));
+        } catch (e) {
+          updateStatusBar("Could not save template to browser storage (quota exceeded). Try a smaller logo image.");
+        }
+      }
+
+      function saveActiveTemplateId(id) {
+        try {
+          localStorage.setItem(ACTIVE_TEMPLATE_KEY, id);
+        } catch (e) { /* ignore */ }
+      }
+
+      function findTemplateById(id) {
+        return BUILTIN_TEMPLATES.find((t) => t.id === id)
+          || state.customTemplates.find((t) => t.id === id)
+          || state.drawnTemplates.find((t) => t.id === id)
+          || null;
+      }
+
+      function applyTemplateCssVars(tpl) {
+        const root = document.documentElement;
+        const style = (tpl && tpl.style) || { fontScale: 100, paddingMode: "normal", borderWidth: "1px", inkMode: "black" };
+        const padMap = { compact: "0.68", normal: "1", roomy: "1.42" };
+        const outerMap = { "0.5px": "1px", "1px": "1.5px", "1.5px": "2px" };
+        root.style.setProperty("--slip-font-scale", String((style.fontScale || 100) / 100));
+        root.style.setProperty("--slip-pad-mul", padMap[style.paddingMode] || "1");
+        root.style.setProperty("--slip-border-w", style.borderWidth || "1px");
+        root.style.setProperty("--slip-outer-border-w", outerMap[style.borderWidth] || "1.5px");
+        root.style.setProperty("--slip-emphasis", style.inkMode === "black-red" ? "#a61c1c" : "#000000");
+      }
+
+      function populateTemplateSelect() {
+        const builtinOpts = BUILTIN_TEMPLATES
+          .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`)
+          .join("");
+        const customOpts = state.customTemplates.length > 0
+          ? `<optgroup label="My Saved Presets">${state.customTemplates.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}</optgroup>`
+          : "";
+        const drawnOpts = state.drawnTemplates.length > 0
+          ? `<optgroup label="Drawn From Scratch">${state.drawnTemplates.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}</optgroup>`
+          : "";
+        el.templateSelect.innerHTML = `<optgroup label="Built-In Presets">${builtinOpts}</optgroup>${customOpts}`;
+        el.previewTemplateSelect.innerHTML = `<optgroup label="Built-In Presets">${builtinOpts}</optgroup>${customOpts}${drawnOpts}`;
+        const exists = findTemplateById(currentTemplate.id);
+        if (exists) {
+          el.previewTemplateSelect.value = currentTemplate.id;
+          if (!currentTemplate.isDrawn) el.templateSelect.value = currentTemplate.id;
+        }
+        el.deleteTemplateBtn.style.display = (currentTemplate.isCustom && !currentTemplate.isDrawn) ? "inline-flex" : "none";
+      }
+
+      function syncDesignerControlsFromTemplate() {
+        if (currentTemplate.isDrawn) {
+          populateTemplateSelect();
+          return;
+        }
+        const tpl = currentTemplate;
+        populateTemplateSelect();
+        el.tplTitle.value = tpl.header.title;
+        el.tplSubtitle.value = tpl.header.subtitle;
+        el.tplSigPrimary.value = tpl.footer.primarySignature;
+        el.tplSigEmployee.value = tpl.footer.employeeSignature;
+        el.tplSigEmployeeWrap.style.display = tpl.footer.signatureMode === "dual" ? "flex" : "none";
+        el.tplSigMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.sig === tpl.footer.signatureMode);
+        });
+        el.tplFontScale.value = String(tpl.style.fontScale);
+        el.tplFontScaleVal.textContent = `${tpl.style.fontScale}%`;
+        el.tplPaddingMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.pad === tpl.style.paddingMode);
+        });
+        el.tplBorderWidth.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.border === tpl.style.borderWidth);
+        });
+        el.tplInkMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.ink === tpl.style.inkMode);
+        });
+        if (tpl.header.logoDataUrl) {
+          el.tplLogoStatus.textContent = "Logo attached";
+          el.tplLogoRemoveBtn.style.display = "inline-block";
+        } else {
+          el.tplLogoStatus.textContent = "No logo";
+          el.tplLogoRemoveBtn.style.display = "none";
+        }
+        el.customTemplateName.value = tpl.isCustom ? tpl.name : "";
+        renderDesignerFieldList();
+        applyTemplateCssVars(tpl);
+      }
+
+      function renderDesignerFieldList() {
+        const fields = currentTemplate.fields;
+        el.tplFieldList.innerHTML = fields.map((f, idx) => `
+          <div class="df-item ${f.visible ? "" : "is-hidden"}" draggable="true" data-index="${idx}">
+            <span class="df-handle" title="Drag to reorder">::</span>
+            <input type="checkbox" data-action="toggle" data-index="${idx}" ${f.visible ? "checked" : ""} aria-label="Show ${escapeHtml(f.key)}" />
+            <input type="text" class="df-label-input" data-action="label" data-index="${idx}" value="${escapeHtml(f.label)}" aria-label="Label for ${escapeHtml(f.key)}" />
+            <span class="df-move-group">
+              <button type="button" class="df-move-btn" data-action="up" data-index="${idx}" ${idx === 0 ? "disabled" : ""} title="Move up">&uarr;</button>
+              <button type="button" class="df-move-btn" data-action="down" data-index="${idx}" ${idx === fields.length - 1 ? "disabled" : ""} title="Move down">&darr;</button>
+            </span>
+          </div>
+        `).join("");
+      }
+
+      function resolveSlipData(w, meta) {
         const d = getDisplayNumbers(w);
-        const issueDate = (!state.metaDirty.issueDate && w.issueDate) ? w.issueDate : meta.issueDate;
-        const establishment = (!state.metaDirty.establishment && w.establishment) ? w.establishment : meta.establishment;
-        const address = (!state.metaDirty.address && w.address) ? w.address : meta.address;
-        const monthPeriod = (!state.metaDirty.monthPeriod && w.monthPeriod) ? w.monthPeriod : meta.monthPeriod;
-        const wagePeriod = (!state.metaDirty.wagePeriod && w.wagePeriod) ? w.wagePeriod : meta.wagePeriod;
-        const allowancesText = (d.allowances !== null && d.allowances !== undefined && Number(d.allowances) !== 0)
-          ? formatNum(d.allowances, true)
+        const allowZeroBlank = (v) => (v !== null && v !== undefined && Number(v) !== 0) ? formatNum(v, true) : "";
+        const useRowMeta = state.sidebarMode !== "design" || state.workers.length > 0;
+        const issueDate = (useRowMeta && !state.metaDirty.issueDate && w.issueDate) ? w.issueDate : meta.issueDate;
+        const establishment = (useRowMeta && !state.metaDirty.establishment && w.establishment) ? w.establishment : meta.establishment;
+        const address = (useRowMeta && !state.metaDirty.address && w.address) ? w.address : meta.address;
+        const monthPeriod = (useRowMeta && !state.metaDirty.monthPeriod && w.monthPeriod) ? w.monthPeriod : meta.monthPeriod;
+        const wagePeriod = (useRowMeta && !state.metaDirty.wagePeriod && w.wagePeriod) ? w.wagePeriod : meta.wagePeriod;
+        const designation = w.rawDesignation || meta.designation;
+        return {
+          issueDate: { val: issueDate, cls: "em c-center", align: "right" },
+          establishment: { val: establishment, cls: "b c-center", align: "left" },
+          address: { val: address, cls: "b c-center", align: "left" },
+          monthPeriod: { val: monthPeriod, cls: "em c-center", align: "right" },
+          name: { val: w.name, cls: "b c-center", align: "left" },
+          fatherName: { val: w.fatherName, cls: "b c-center", align: "left" },
+          designation: { val: designation, cls: "b c-center", align: "left" },
+          gender: { val: w.gender, cls: "b c-center", align: "left" },
+          uan: { val: w.uan, cls: "b c-center", align: "left" },
+          bankAc: { val: w.bankAc, cls: "b c-center", align: "left" },
+          wagePeriod: { val: wagePeriod, cls: "em c-center", align: "left" },
+          basicGross: { val: formatNum(d.basicGross, false), cls: "b c-right", isAmount: true },
+          basic: { val: formatNum(d.basic, false), cls: "b c-center", isAmount: true },
+          da: { val: formatNum(d.da, false), cls: "b c-center", isAmount: true },
+          allowances: { val: allowZeroBlank(d.allowances), cls: "b c-center", isAmount: true },
+          workDays: { val: formatNum(w.workDays, false, true), cls: "em c-right", isAmount: true },
+          overtime: { val: allowZeroBlank(d.overtime), cls: "b c-right", isAmount: true },
+          monthlyPay: { val: formatNum(d.monthlyPay, false), cls: "em c-right", isAmount: true },
+          totalDeductions: { val: formatDeductionNum(d.totalDeductions), cls: "em c-right", isAmount: true },
+          epf: { val: formatDeductionNum(d.epf), cls: "em c-center", isAmount: true },
+          esic: { val: formatDeductionNum(d.esic), cls: "em c-center", isAmount: true },
+          pt: { val: formatDeductionNum(d.pt), cls: "em c-center", isAmount: true },
+          otherDed: { val: formatOptionalDeduction(d.otherDed), cls: "b c-center", isAmount: true },
+          netPay: { val: formatNum(d.netPay, false), cls: "em c-right", isAmount: true }
+        };
+      }
+
+      function renderSlipHeaderLines(tpl) {
+        const logoHtml = tpl.header.logoDataUrl
+          ? `<img class="slip-logo" src="${escapeHtml(tpl.header.logoDataUrl)}" alt="Logo" />`
           : "";
-        const overtimeText = (d.overtime !== null && d.overtime !== undefined && Number(d.overtime) !== 0)
-          ? formatNum(d.overtime, true)
-          : "";
-        const otherDedText = formatOptionalDeduction(d.otherDed);
+        const titleHtml = tpl.header.title ? `<span class="form-line">${escapeHtml(tpl.header.title)}</span>` : "";
+        const subLines = String(tpl.header.subtitle || "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => `<span class="form-line">${escapeHtml(l)}</span>`)
+          .join("");
+        return { logoHtml, titleHtml, subLines };
+      }
+
+      function renderSlipFooter(tpl) {
+        if (tpl.footer.signatureMode === "dual") {
+          return `
+            <div class="slip-footer is-dual">
+              <div class="sig-box">${escapeHtml(tpl.footer.employeeSignature || "Employee Signature")}</div>
+              <div class="sig-box">${escapeHtml(tpl.footer.primarySignature || "Authorized Signatory")}</div>
+            </div>
+          `;
+        }
+        return `<div class="slip-footer">${escapeHtml(tpl.footer.primarySignature)}</div>`;
+      }
+
+      function buildFormVClassicHtml(tpl, vals) {
+        const hdr = renderSlipHeaderLines(tpl);
+        const vis = tpl.fields.filter((f) => f.visible);
+        const srByKey = {
+          name: "१", fatherName: "२", designation: "३", uan: "४", bankAc: "५",
+          wagePeriod: "६", basicGross: "७", workDays: "८", overtime: "९",
+          monthlyPay: "१०", totalDeductions: "११", netPay: "१२"
+        };
+
+        const rows = [];
+        rows.push(`
+          <tr>
+            <td colspan="4" class="slip-title">
+              ${hdr.logoHtml}
+              ${hdr.titleHtml}
+              ${hdr.subLines}
+            </td>
+          </tr>
+        `);
+
+        for (let i = 0; i < vis.length; i++) {
+          const f = vis[i];
+          const v = vals[f.key] ? vals[f.key].val : "";
+          const sr = srByKey[f.key] || "";
+
+          // Merge Designation + Gender into 4-column Row ३ when adjacent
+          if (f.key === "designation" && i + 1 < vis.length && vis[i + 1].key === "gender") {
+            rows.push(`
+              <tr>
+                <td class="c-center b">${sr}</td>
+                <td>${escapeHtml(f.label)}</td>
+                <td class="b c-center">${escapeHtml(v)}</td>
+                <td class="b c-center">${escapeHtml(vals.gender.val)}</td>
+              </tr>
+            `);
+            i++;
+            continue;
+          }
+
+          if (f.key === "issueDate" || f.key === "establishment" || f.key === "address" || f.key === "monthPeriod") {
+            rows.push(`
+              <tr>
+                <td colspan="2" class="b">${escapeHtml(f.label)}</td>
+                <td colspan="2" class="${vals[f.key].cls}">${escapeHtml(v)}</td>
+              </tr>
+            `);
+            continue;
+          }
+
+          // Section ७ and Section ११ main rows: colspan=2 centered label + right-aligned figure in Col 4
+          if (f.key === "basicGross" || f.key === "totalDeductions") {
+            rows.push(`
+              <tr>
+                <td class="c-center b">${sr}</td>
+                <td colspan="2" class="b c-center">${escapeHtml(f.label)}</td>
+                <td class="${f.key === "totalDeductions" ? "em" : "b"} c-right">${escapeHtml(v)}</td>
+              </tr>
+            `);
+            continue;
+          }
+
+          // Section ७ & Section ११ sub-rows: 4 separate cells with vertical divider before Col 4
+          if (f.group === "earning_sub" || f.group === "ded_sub") {
+            const valCls = f.key === "allowances" || f.key === "otherDed" ? "b c-center" : (f.group === "ded_sub" ? "em c-center" : "b c-center");
+            rows.push(`
+              <tr>
+                <td></td>
+                <td class="c-left">${escapeHtml(f.label)}</td>
+                <td class="${valCls}">${escapeHtml(v)}</td>
+                <td></td>
+              </tr>
+            `);
+            continue;
+          }
+
+          const rightCls = f.key === "netPay" ? "b" : "";
+          rows.push(`
+            <tr>
+              <td class="c-center b">${sr}</td>
+              <td class="${rightCls}">${escapeHtml(f.label)}</td>
+              <td colspan="2" class="${vals[f.key].cls}">${escapeHtml(v)}</td>
+            </tr>
+          `);
+        }
+
         return `
           <article class="slip">
             <table class="slip-table">
@@ -2603,149 +4184,207 @@
                 <col class="col-val1" />
                 <col class="col-val2" />
               </colgroup>
-              <tbody>
-                <tr>
-                  <td colspan="4" class="slip-title">
-                    <span class="form-line">नमुना - पाच</span>
-                    <span class="form-line">(नियम ४४ पहा)</span>
-                    <span class="form-line">वेतन चिठ्ठी (WAGE SLIP)</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="b">दिल्याची तारीख:-</td>
-                  <td colspan="2" class="em c-center">${escapeHtml(issueDate)}</td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="b">आस्थापनेचे नाव:-</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(establishment)}</td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="b">पत्ता:-</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(address)}</td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="b">कालावधी:-</td>
-                  <td colspan="2" class="em c-center">${escapeHtml(monthPeriod)}</td>
-                </tr>
-
-                <tr>
-                  <td class="c-center b">१</td>
-                  <td>कर्मचाऱ्याचे नाव:-</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(w.name)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">२</td>
-                  <td>वडिलांचे / पतीचे / नाव</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(w.fatherName)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">३</td>
-                  <td>पदनाम:-</td>
-                  <td class="b c-center">${escapeHtml(designation)}</td>
-                  <td class="b c-center">${escapeHtml(w.gender)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">४</td>
-                  <td>UAN NO.</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(w.uan)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">५</td>
-                  <td>बँक खाते क्रमांक:-</td>
-                  <td colspan="2" class="b c-center">${escapeHtml(w.bankAc)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">६</td>
-                  <td>वेतन कालावधी:-</td>
-                  <td colspan="2" class="em c-center">${escapeHtml(wagePeriod)}</td>
-                </tr>
-
-                <tr>
-                  <td class="c-center b">७</td>
-                  <td colspan="2" class="b c-center">प्रदेय असलेल्या वेतनाचा दर:-</td>
-                  <td class="b c-right">${escapeHtml(formatNum(d.basicGross, false))}</td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(क) मुलभूत वेतन</td>
-                  <td class="b c-center">${escapeHtml(formatNum(d.basic, false))}</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(ख) महागाई भत्ता</td>
-                  <td class="b c-center">${escapeHtml(formatNum(d.da, false))}</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(ग) भत्ते</td>
-                  <td class="b c-center">${escapeHtml(allowancesText)}</td>
-                  <td></td>
-                </tr>
-
-                <tr>
-                  <td class="c-center b">८</td>
-                  <td>एकूण उपस्थित / केलेल्या कामाचे एकक</td>
-                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(w.workDays, false, true))}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">९</td>
-                  <td>अतिकालिक वेतन:-</td>
-                  <td colspan="2" class="b c-right">${escapeHtml(overtimeText)}</td>
-                </tr>
-                <tr>
-                  <td class="c-center b">१०</td>
-                  <td>एकूण प्रदेय वेतन:-</td>
-                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(d.monthlyPay, false))}</td>
-                </tr>
-
-                <tr>
-                  <td class="c-center b">११</td>
-                  <td colspan="2" class="b c-center">एकूण कपाती:-</td>
-                  <td class="em c-right">${escapeHtml(formatDeductionNum(d.totalDeductions))}</td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(क) EPF</td>
-                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.epf))}</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(ख) ESIC</td>
-                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.esic))}</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(ग) PROFESSIONAL TAX</td>
-                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.pt))}</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="c-left">(घ) OTHER</td>
-                  <td class="b c-center">${escapeHtml(otherDedText)}</td>
-                  <td></td>
-                </tr>
-
-                <tr>
-                  <td class="c-center b">१२</td>
-                  <td class="b">प्रदान केलेली निव्वळ रक्कम</td>
-                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(d.netPay, false))}</td>
-                </tr>
-              </tbody>
+              <tbody>${rows.join("")}</tbody>
             </table>
-
-            <div class="slip-footer">
-              नियोक्त्याची / वेतन देणाऱ्या अधिकाऱ्याची स्वाक्षरी
-            </div>
+            ${renderSlipFooter(tpl)}
           </article>
         `;
       }
 
+      function buildSplitTableHtml(tpl, vals, isCorporate) {
+        const hdr = renderSlipHeaderLines(tpl);
+        const vis = tpl.fields.filter((f) => f.visible);
+        const metaFields = vis.filter((f) => f.group === "meta");
+        const infoFields = vis.filter((f) => f.group === "info" || f.group === "attendance");
+        const earnFields = vis.filter((f) => f.group === "rate" || f.group === "earning_sub" || f.group === "earning" || f.group === "gross");
+        const dedFields = vis.filter((f) => f.group === "ded_sub" || f.group === "ded_total");
+        const netField = vis.find((f) => f.key === "netPay");
+
+        const estField = metaFields.find((f) => f.key === "establishment");
+        const addrField = metaFields.find((f) => f.key === "address");
+        const otherMeta = metaFields.filter((f) => f.key !== "establishment" && f.key !== "address");
+
+        const headerHtml = isCorporate
+          ? `
+            <div class="slip-corp-banner slip-header-flex">
+              ${hdr.logoHtml}
+              <div class="slip-header-meta">
+                <div class="slip-title c-left" style="padding:0 !important;">
+                  ${hdr.titleHtml}
+                  <span class="slip-subhead">${hdr.subLines}</span>
+                </div>
+              </div>
+              <div class="slip-header-meta is-right slip-title" style="padding:0 !important;font-weight:400;">
+                ${estField ? `<div class="b">${escapeHtml(vals.establishment.val)}</div>` : ""}
+                ${addrField ? `<div class="slip-subhead">${escapeHtml(vals.address.val)}</div>` : ""}
+                ${otherMeta.map((f) => `<div class="slip-subhead">${escapeHtml(f.label)}: <span class="em">${escapeHtml(vals[f.key].val)}</span></div>`).join("")}
+              </div>
+            </div>
+          `
+          : `
+            <div class="slip-title slip-corp-banner">
+              ${hdr.logoHtml}
+              ${hdr.titleHtml}
+              <span class="slip-subhead">${hdr.subLines}</span>
+              ${estField ? `<div class="b" style="margin-top:2px;">${escapeHtml(vals.establishment.val)}${addrField && vals.address.val ? ` · ${escapeHtml(vals.address.val)}` : ""}</div>` : ""}
+              ${otherMeta.length ? `<div class="slip-subhead">${otherMeta.map((f) => `${escapeHtml(f.label)}: <span class="em">${escapeHtml(vals[f.key].val)}</span>`).join(" &nbsp;|&nbsp; ")}</div>` : ""}
+            </div>
+          `;
+
+        const infoRows = [];
+        for (let i = 0; i < infoFields.length; i += 2) {
+          const left = infoFields[i];
+          const right = infoFields[i + 1];
+          infoRows.push(`
+            <tr>
+              <td class="b">${escapeHtml(left.label)}</td>
+              <td class="${left.key === "name" ? "b" : ""}">${escapeHtml(vals[left.key].val)}</td>
+              ${right
+                ? `<td class="b">${escapeHtml(right.label)}</td><td>${escapeHtml(vals[right.key].val)}</td>`
+                : `<td colspan="2"></td>`}
+            </tr>
+          `);
+        }
+
+        const maxLen = Math.max(earnFields.length, dedFields.length);
+        const splitRows = [];
+        for (let i = 0; i < maxLen; i++) {
+          const ef = earnFields[i];
+          const df = dedFields[i];
+          splitRows.push(`
+            <tr>
+              <td class="${ef && (ef.group === "gross" || ef.group === "rate") ? "b" : ""}">${ef ? escapeHtml(ef.label) : ""}</td>
+              <td class="c-right ${ef && ef.group === "gross" ? "em" : "b"}">${ef ? escapeHtml(vals[ef.key].val) : ""}</td>
+              <td class="${df && df.group === "ded_total" ? "b" : ""}">${df ? escapeHtml(df.label) : ""}</td>
+              <td class="c-right ${df && df.group === "ded_total" ? "em" : "b"}">${df ? escapeHtml(vals[df.key].val) : ""}</td>
+            </tr>
+          `);
+        }
+
+        return `
+          <article class="slip">
+            <div>
+              ${headerHtml}
+              ${infoRows.length ? `
+                <table class="slip-table" style="margin-bottom:3px;">
+                  <colgroup>
+                    <col style="width:22%" /><col style="width:28%" /><col style="width:22%" /><col style="width:28%" />
+                  </colgroup>
+                  <tbody>${infoRows.join("")}</tbody>
+                </table>
+              ` : ""}
+              <table class="slip-table">
+                <colgroup>
+                  <col style="width:32%" /><col style="width:18%" /><col style="width:32%" /><col style="width:18%" />
+                </colgroup>
+                <thead>
+                  <tr class="slip-section-head">
+                    <th colspan="2" class="c-center">Earnings</th>
+                    <th colspan="2" class="c-center">Deductions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${splitRows.join("")}
+                  ${netField ? `
+                    <tr class="slip-net-bar">
+                      <td colspan="2" class="b">${escapeHtml(netField.label)}</td>
+                      <td colspan="2" class="c-right em">${escapeHtml(vals.netPay.val)}</td>
+                    </tr>
+                  ` : ""}
+                </tbody>
+              </table>
+            </div>
+            ${renderSlipFooter(tpl)}
+          </article>
+        `;
+      }
+
+      function buildMinimalCompactHtml(tpl, vals) {
+        const hdr = renderSlipHeaderLines(tpl);
+        const vis = tpl.fields.filter((f) => f.visible);
+        const rows = vis.map((f) => {
+          const isNet = f.key === "netPay";
+          const isEm = isNet || f.key === "monthlyPay" || f.key === "totalDeductions" || f.key === "workDays";
+          return `
+            <tr class="${isNet ? "slip-net-bar" : ""}">
+              <td class="b">${escapeHtml(f.label)}</td>
+              <td class="${isEm ? "em" : "b"} ${vals[f.key].isAmount ? "c-right" : "c-left"}">${escapeHtml(vals[f.key].val)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <article class="slip">
+            <div>
+              <div class="slip-title" style="margin-bottom:4px;">
+                ${hdr.logoHtml}
+                ${hdr.titleHtml}
+                <span class="slip-subhead">${hdr.subLines}</span>
+              </div>
+              <table class="slip-table">
+                <colgroup>
+                  <col style="width:52%" /><col style="width:48%" />
+                </colgroup>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+            ${renderSlipFooter(tpl)}
+          </article>
+        `;
+      }
+
+      function buildSlipHtml(w, meta) {
+        const tpl = currentTemplate;
+        if (tpl.isDrawn || tpl.layoutType === "drawn") {
+          return `<article class="slip is-drawn-slip">${buildDrawnSurfaceHtml(tpl, w, meta, false)}</article>`;
+        }
+        const vals = resolveSlipData(w, meta);
+        if (tpl.layoutType === "modern-split") {
+          return buildSplitTableHtml(tpl, vals, false);
+        }
+        if (tpl.layoutType === "corporate-detailed") {
+          return buildSplitTableHtml(tpl, vals, true);
+        }
+        if (tpl.layoutType === "minimal-compact") {
+          return buildMinimalCompactHtml(tpl, vals);
+        }
+        return buildFormVClassicHtml(tpl, vals);
+      }
+
       function renderSlips() {
+        if (state.sidebarMode === "draw") {
+          return;
+        }
+        applyTemplateCssVars(currentTemplate);
+
+        // Designer Mode shows a live preview using worker #1 (or sample worker if no file is loaded)
+        if (state.sidebarMode === "design") {
+          const demoWorker = state.workers.length > 0 ? state.workers[0] : DESIGNER_SAMPLE_WORKER;
+          const demoMeta = state.workers.length > 0
+            ? {
+                establishment: el.metaEstablishment.value.trim(),
+                address: el.metaAddress.value.trim(),
+                issueDate: el.metaIssueDate.value.trim(),
+                monthPeriod: el.metaMonthPeriod.value.trim(),
+                wagePeriod: el.metaWagePeriod.value.trim(),
+                designation: el.metaDesignation.value.trim() || "UNSKILLED LABOUR"
+              }
+            : DESIGNER_SAMPLE_META;
+          el.emptyState.style.display = "none";
+          el.printBtn.disabled = false;
+          const layoutClass = el.layoutSelect.value;
+          const slipHtml = buildSlipHtml(demoWorker, demoMeta);
+          el.previewArea.innerHTML = `<section class="a4-page ${layoutClass}">${slipHtml}</section>`;
+          if (layoutClass === "layout-4") {
+            el.previewArea.querySelectorAll(".slip").forEach((slipEl) => {
+              if (slipEl.scrollHeight > slipEl.clientHeight + 1) slipEl.classList.add("is-compact");
+            });
+          }
+          el.statusAudit.innerHTML = `<span class="designer-badge">Designer Preview · ${escapeHtml(currentTemplate.name)}</span>`;
+          el.statusPages.textContent = "Live Template Preview";
+          return;
+        }
+
         const filterVal = el.workerFilter.value;
         let filtered;
         if (filterVal === "__ALL__") {
@@ -3472,7 +5111,21 @@
         renderSlips();
       });
       el.refreshBtn.addEventListener("click", renderSlips);
-      el.printBtn.addEventListener("click", () => window.print());
+      el.printBtn.addEventListener("click", () => {
+        if (state.sidebarMode === "draw") {
+          if (drawState.doc.elements.length === 0) {
+            el.statusAudit.textContent = "Draw elements on the canvas first before printing.";
+            return;
+          }
+          if (state.workers.length === 0) {
+            el.statusAudit.textContent = "Upload a salary sheet (or load Sample) to print your drawn slip.";
+            return;
+          }
+          currentTemplate = cloneObj(drawState.doc);
+          setSidebarMode("preview");
+        }
+        window.print();
+      });
       el.sampleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         loadSampleData();
@@ -3560,11 +5213,1875 @@
         }, 150);
       });
 
-      // Restore saved preferences on startup
+      /* ================= DESIGNER EVENT LISTENERS ================= */
+      function setSidebarMode(mode) {
+        state.sidebarMode = mode === "design" ? "design" : mode === "draw" ? "draw" : "preview";
+        el.tableGridPopover.style.display = "none";
+        drawState.pendingTableRect = null;
+        el.sidebarModeSwitch.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.mode === state.sidebarMode);
+        });
+        el.previewPanel.style.display = state.sidebarMode === "preview" ? "flex" : "none";
+        el.designerPanel.style.display = state.sidebarMode === "design" ? "flex" : "none";
+        el.drawPanel.style.display = state.sidebarMode === "draw" ? "flex" : "none";
+        el.previewArea.style.display = state.sidebarMode === "draw" ? "none" : "flex";
+        el.drawWorkspace.style.display = state.sidebarMode === "draw" ? "flex" : "none";
+
+        if (state.sidebarMode === "preview") {
+          populateTemplateSelect();
+          updateStatusBar();
+          renderSlips();
+        } else if (state.sidebarMode === "design") {
+          if (currentTemplate.isDrawn) {
+            currentTemplate = cloneObj(BUILTIN_TEMPLATES[0]);
+          }
+          syncDesignerControlsFromTemplate();
+          renderSlips();
+        } else {
+          el.printBtn.disabled = state.workers.length === 0 || drawState.doc.elements.length === 0;
+          el.statusAudit.innerHTML = `<span class="designer-badge">Draw Studio · ${escapeHtml(drawState.doc.name || "Untitled")}</span>`;
+          el.statusPages.textContent = "Blank Canvas Mode";
+          renderDrawBoard();
+        }
+      }
+
+      el.previewTemplateSelect.addEventListener("change", () => {
+        const chosen = findTemplateById(el.previewTemplateSelect.value);
+        if (!chosen) return;
+        currentTemplate = cloneObj(chosen);
+        saveActiveTemplateId(currentTemplate.id);
+        syncDesignerControlsFromTemplate();
+        renderSlips();
+      });
+
+      el.sidebarModeSwitch.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        setSidebarMode(btn.dataset.mode);
+      });
+
+      el.templateSelect.addEventListener("change", () => {
+        const chosen = findTemplateById(el.templateSelect.value);
+        if (!chosen) return;
+        currentTemplate = cloneObj(chosen);
+        saveActiveTemplateId(currentTemplate.id);
+        syncDesignerControlsFromTemplate();
+        renderSlips();
+      });
+
+      el.tplTitle.addEventListener("input", () => {
+        currentTemplate.header.title = el.tplTitle.value;
+        renderSlips();
+      });
+
+      el.tplSubtitle.addEventListener("input", () => {
+        currentTemplate.header.subtitle = el.tplSubtitle.value;
+        renderSlips();
+      });
+
+      el.tplSigMode.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        currentTemplate.footer.signatureMode = btn.dataset.sig === "dual" ? "dual" : "single";
+        el.tplSigMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.sig === currentTemplate.footer.signatureMode);
+        });
+        el.tplSigEmployeeWrap.style.display = currentTemplate.footer.signatureMode === "dual" ? "flex" : "none";
+        renderSlips();
+      });
+
+      el.tplSigPrimary.addEventListener("input", () => {
+        currentTemplate.footer.primarySignature = el.tplSigPrimary.value;
+        renderSlips();
+      });
+
+      el.tplSigEmployee.addEventListener("input", () => {
+        currentTemplate.footer.employeeSignature = el.tplSigEmployee.value;
+        renderSlips();
+      });
+
+      el.tplLogoUploadBtn.addEventListener("click", () => el.tplLogoInput.click());
+      el.tplLogoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 600 * 1024) {
+          el.tplLogoStatus.textContent = "Max ~600KB recommended";
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          currentTemplate.header.logoDataUrl = String(ev.target.result || "");
+          el.tplLogoStatus.textContent = file.name;
+          el.tplLogoRemoveBtn.style.display = "inline-block";
+          renderSlips();
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      el.tplLogoRemoveBtn.addEventListener("click", () => {
+        currentTemplate.header.logoDataUrl = "";
+        el.tplLogoStatus.textContent = "No logo";
+        el.tplLogoRemoveBtn.style.display = "none";
+        renderSlips();
+      });
+
+      el.tplFontScale.addEventListener("input", () => {
+        const val = parseInt(el.tplFontScale.value, 10) || 100;
+        currentTemplate.style.fontScale = val;
+        el.tplFontScaleVal.textContent = `${val}%`;
+        applyTemplateCssVars(currentTemplate);
+        renderSlips();
+      });
+
+      el.tplPaddingMode.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        currentTemplate.style.paddingMode = btn.dataset.pad;
+        el.tplPaddingMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.pad === currentTemplate.style.paddingMode);
+        });
+        applyTemplateCssVars(currentTemplate);
+        renderSlips();
+      });
+
+      el.tplBorderWidth.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        currentTemplate.style.borderWidth = btn.dataset.border;
+        el.tplBorderWidth.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.border === currentTemplate.style.borderWidth);
+        });
+        applyTemplateCssVars(currentTemplate);
+        renderSlips();
+      });
+
+      el.tplInkMode.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        currentTemplate.style.inkMode = btn.dataset.ink;
+        el.tplInkMode.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.ink === currentTemplate.style.inkMode);
+        });
+        applyTemplateCssVars(currentTemplate);
+        renderSlips();
+      });
+
+      // Field Visibility, Label Edit, Up/Down Reorder
+      el.tplFieldList.addEventListener("change", (e) => {
+        const target = e.target;
+        if (target.dataset.action !== "toggle") return;
+        const idx = parseInt(target.dataset.index, 10);
+        if (!currentTemplate.fields[idx]) return;
+        currentTemplate.fields[idx].visible = target.checked;
+        const row = target.closest(".df-item");
+        if (row) row.classList.toggle("is-hidden", !target.checked);
+        renderSlips();
+      });
+
+      el.tplFieldList.addEventListener("input", (e) => {
+        const target = e.target;
+        if (target.dataset.action !== "label") return;
+        const idx = parseInt(target.dataset.index, 10);
+        if (!currentTemplate.fields[idx]) return;
+        currentTemplate.fields[idx].label = target.value;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(renderSlips, 90);
+      });
+
+      function moveTemplateField(fromIdx, toIdx) {
+        const arr = currentTemplate.fields;
+        if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) return;
+        const [moved] = arr.splice(fromIdx, 1);
+        arr.splice(toIdx, 0, moved);
+        renderDesignerFieldList();
+        renderSlips();
+      }
+
+      el.tplFieldList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".df-move-btn");
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.index, 10);
+        if (btn.dataset.action === "up") moveTemplateField(idx, idx - 1);
+        if (btn.dataset.action === "down") moveTemplateField(idx, idx + 1);
+      });
+
+      // Lightweight HTML5 drag-and-drop reordering for field rows
+      let dragFieldIdx = -1;
+      el.tplFieldList.addEventListener("dragstart", (e) => {
+        if (e.target.closest("input, button")) {
+          e.preventDefault();
+          return;
+        }
+        const row = e.target.closest(".df-item");
+        if (!row) return;
+        dragFieldIdx = parseInt(row.dataset.index, 10);
+        row.classList.add("is-dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(dragFieldIdx));
+        }
+      });
+
+      el.tplFieldList.addEventListener("dragover", (e) => {
+        const row = e.target.closest(".df-item");
+        if (!row || dragFieldIdx === -1) return;
+        e.preventDefault();
+        el.tplFieldList.querySelectorAll(".df-item.is-drop-target").forEach((n) => n.classList.remove("is-drop-target"));
+        row.classList.add("is-drop-target");
+      });
+
+      el.tplFieldList.addEventListener("dragleave", (e) => {
+        const row = e.target.closest(".df-item");
+        if (row) row.classList.remove("is-drop-target");
+      });
+
+      el.tplFieldList.addEventListener("drop", (e) => {
+        const row = e.target.closest(".df-item");
+        if (!row || dragFieldIdx === -1) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const toIdx = parseInt(row.dataset.index, 10);
+        const fromIdx = dragFieldIdx;
+        dragFieldIdx = -1;
+        moveTemplateField(fromIdx, toIdx);
+      });
+
+      el.tplFieldList.addEventListener("dragend", () => {
+        dragFieldIdx = -1;
+        el.tplFieldList.querySelectorAll(".df-item").forEach((n) => {
+          n.classList.remove("is-dragging", "is-drop-target");
+        });
+      });
+
+      // Save / Delete / Export / Import / Reset
+      el.saveTemplateBtn.addEventListener("click", () => {
+        const rawName = el.customTemplateName.value.trim();
+        const name = rawName || `${currentTemplate.name.replace(/ \(Custom\)$/, "")} (Custom)`;
+        const existingIdx = state.customTemplates.findIndex((t) => t.id === currentTemplate.id || t.name.toLowerCase() === name.toLowerCase());
+        const saved = {
+          ...cloneObj(currentTemplate),
+          id: existingIdx >= 0 ? state.customTemplates[existingIdx].id : `custom-${Date.now()}`,
+          name,
+          isCustom: true
+        };
+        if (existingIdx >= 0) {
+          state.customTemplates[existingIdx] = saved;
+        } else {
+          state.customTemplates.push(saved);
+        }
+        currentTemplate = cloneObj(saved);
+        saveCustomTemplatesToStorage();
+        saveActiveTemplateId(currentTemplate.id);
+        populateTemplateSelect();
+        el.customTemplateName.value = saved.name;
+        el.statusAudit.innerHTML = `<span class="designer-badge">Saved: ${escapeHtml(saved.name)}</span>`;
+      });
+
+      el.deleteTemplateBtn.addEventListener("click", () => {
+        if (!currentTemplate.isCustom) return;
+        state.customTemplates = state.customTemplates.filter((t) => t.id !== currentTemplate.id);
+        saveCustomTemplatesToStorage();
+        currentTemplate = cloneObj(BUILTIN_TEMPLATES[0]);
+        saveActiveTemplateId(currentTemplate.id);
+        syncDesignerControlsFromTemplate();
+        renderSlips();
+      });
+
+      el.exportTemplateBtn.addEventListener("click", () => {
+        const payload = JSON.stringify(currentTemplate, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safeFile = (currentTemplate.name || "wage-slip-template").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.href = url;
+        a.download = `${safeFile || "wage-slip-template"}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      el.importTemplateBtn.addEventListener("click", () => el.importTemplateInput.click());
+      el.importTemplateInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await readFileAsText(file);
+          const parsed = JSON.parse(text);
+          const normalized = normalizeTemplateSchema(parsed);
+          normalized.isCustom = true;
+          currentTemplate = normalized;
+          const existingIdx = state.customTemplates.findIndex((t) => t.id === normalized.id);
+          if (existingIdx >= 0) state.customTemplates[existingIdx] = cloneObj(normalized);
+          else state.customTemplates.push(cloneObj(normalized));
+          saveCustomTemplatesToStorage();
+          saveActiveTemplateId(currentTemplate.id);
+          syncDesignerControlsFromTemplate();
+          renderSlips();
+        } catch (err) {
+          el.statusAudit.textContent = "Invalid template JSON file.";
+        }
+        e.target.value = "";
+      });
+
+      el.resetTemplateBtn.addEventListener("click", () => {
+        const base = BUILTIN_TEMPLATES.find((t) => t.id === currentTemplate.layoutType) || BUILTIN_TEMPLATES[0];
+        currentTemplate = cloneObj(base);
+        saveActiveTemplateId(currentTemplate.id);
+        syncDesignerControlsFromTemplate();
+        renderSlips();
+      });
+
+      /* ================= DRAW SLIP FROM SCRATCH ENGINE ================= */
+      const DRAW_DATA_FIELDS = [
+        { key: "name", label: "Worker Name" },
+        { key: "fatherName", label: "Father/Spouse" },
+        { key: "designation", label: "Designation" },
+        { key: "gender", label: "Gender" },
+        { key: "uan", label: "UAN NO." },
+        { key: "bankAc", label: "Bank A/C" },
+        { key: "workDays", label: "Work Days" },
+        { key: "basic", label: "Basic" },
+        { key: "da", label: "DA" },
+        { key: "basicGross", label: "Rate Total" },
+        { key: "monthlyPay", label: "Monthly Pay" },
+        { key: "epf", label: "EPF" },
+        { key: "esic", label: "ESIC" },
+        { key: "pt", label: "PT" },
+        { key: "totalDeductions", label: "Total Deductions" },
+        { key: "netPay", label: "Net Pay" },
+        { key: "establishment", label: "Establishment" },
+        { key: "address", label: "Address" },
+        { key: "issueDate", label: "Issue Date" },
+        { key: "monthPeriod", label: "Month Period" },
+        { key: "wagePeriod", label: "Wage Period" }
+      ];
+      const DRAW_FIELD_LABELS = Object.fromEntries(DRAW_DATA_FIELDS.map((f) => [f.key, f.label]));
+
+      const DRAW_ASPECT_SIZES = {
+        "layout-4": { w: 420, h: 605 },
+        "layout-2": { w: 680, h: 492 },
+        "layout-1": { w: 560, h: 834 }
+      };
+
+      function createEmptyDrawDoc(name) {
+        return {
+          id: `drawn-${Date.now()}`,
+          name: name || "Untitled Drawn Slip",
+          layoutType: "drawn",
+          isDrawn: true,
+          isCustom: true,
+          aspectLayout: el.layoutSelect.value || "layout-4",
+          elements: []
+        };
+      }
+
+      const drawState = {
+        doc: createEmptyDrawDoc(),
+        tool: "select",
+        selectedId: null,
+        selectedCells: [], // [{ r, c }] inside selected table
+        zoom: 1,
+        showGrid: true,
+        snap: true,
+        realData: false,
+        history: [],
+        future: [],
+        pendingTableRect: null
+      };
+
+      function drawUid(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function snapPct(val, forceOff) {
+        const clamped = Math.min(100, Math.max(0, val));
+        if (!drawState.snap || forceOff) return Math.round(clamped * 100) / 100;
+        return Math.round(clamped);
+      }
+
+      function pushDrawHistory() {
+        drawState.history.push(JSON.stringify(drawState.doc));
+        if (drawState.history.length > 60) drawState.history.shift();
+        drawState.future = [];
+        syncUndoRedoBtns();
+      }
+
+      function syncUndoRedoBtns() {
+        el.drawUndoBtn.disabled = drawState.history.length === 0;
+        el.drawRedoBtn.disabled = drawState.future.length === 0;
+      }
+
+      function undoDraw() {
+        if (!drawState.history.length) return;
+        drawState.future.push(JSON.stringify(drawState.doc));
+        drawState.doc = JSON.parse(drawState.history.pop());
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        syncUndoRedoBtns();
+        renderDrawBoard();
+        syncDrawInspector();
+      }
+
+      function redoDraw() {
+        if (!drawState.future.length) return;
+        drawState.history.push(JSON.stringify(drawState.doc));
+        drawState.doc = JSON.parse(drawState.future.pop());
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        syncUndoRedoBtns();
+        renderDrawBoard();
+        syncDrawInspector();
+      }
+
+      function loadDrawnTemplatesFromStorage() {
+        try {
+          const raw = localStorage.getItem(DRAWN_TEMPLATES_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          state.drawnTemplates = Array.isArray(arr)
+            ? arr.filter((d) => d && Array.isArray(d.elements)).map((d) => ({
+                ...d,
+                layoutType: "drawn",
+                isDrawn: true,
+                isCustom: true
+              }))
+            : [];
+        } catch (e) {
+          state.drawnTemplates = [];
+        }
+      }
+
+      function saveDrawnTemplatesToStorage() {
+        try {
+          localStorage.setItem(DRAWN_TEMPLATES_KEY, JSON.stringify(state.drawnTemplates));
+        } catch (e) {
+          el.statusAudit.textContent = "Storage quota exceeded. Use smaller logo/stamp images.";
+        }
+      }
+
+      function populateDrawnTemplateSelect() {
+        const opts = ['<option value="">— New Blank Slip —</option>'];
+        for (const t of state.drawnTemplates) {
+          opts.push(`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`);
+        }
+        el.drawnTemplateSelect.innerHTML = opts.join("");
+        const exists = state.drawnTemplates.some((t) => t.id === drawState.doc.id);
+        el.drawnTemplateSelect.value = exists ? drawState.doc.id : "";
+        el.drawDeleteBtn.style.display = exists ? "inline-flex" : "none";
+        el.drawnTemplateName.value = exists ? drawState.doc.name : "";
+      }
+
+      function getDrawPreviewData() {
+        const w = state.workers.length > 0 ? state.workers[0] : DESIGNER_SAMPLE_WORKER;
+        const meta = state.workers.length > 0
+          ? {
+              establishment: el.metaEstablishment.value.trim(),
+              address: el.metaAddress.value.trim(),
+              issueDate: el.metaIssueDate.value.trim(),
+              monthPeriod: el.metaMonthPeriod.value.trim(),
+              wagePeriod: el.metaWagePeriod.value.trim(),
+              designation: el.metaDesignation.value.trim() || "UNSKILLED LABOUR"
+            }
+          : DESIGNER_SAMPLE_META;
+        return resolveSlipData(w, meta);
+      }
+
+      function resolveCellDisplay(text, binding, vals, isEditor) {
+        if (binding) {
+          if (!isEditor || drawState.realData) {
+            return escapeHtml(vals && vals[binding] ? vals[binding].val : "");
+          }
+          return `<span class="binding-tag">[${escapeHtml(DRAW_FIELD_LABELS[binding] || binding)}]</span>`;
+        }
+        return escapeHtml(text || "");
+      }
+
+      function alignToJustify(align) {
+        return align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start";
+      }
+
+      function buildDrawnSurfaceHtml(doc, w, meta, isEditor) {
+        const vals = (!isEditor || drawState.realData)
+          ? (w ? resolveSlipData(w, meta) : getDrawPreviewData())
+          : null;
+        const elements = Array.isArray(doc.elements) ? doc.elements : [];
+
+        // SVG vector layer (lines + freehand paths)
+        const svgShapes = elements
+          .filter((item) => item.type === "line" || item.type === "path")
+          .map((item) => {
+            const dash = item.lineStyle === "dashed" ? `stroke-dasharray="${(item.borderWidth || 1) * 4} ${(item.borderWidth || 1) * 3}"` : "";
+            const isSel = isEditor && drawState.selectedId === item.id;
+            const strokeColor = isSel ? "#2563eb" : (item.color || "#000000");
+            const sw = item.borderWidth !== undefined ? item.borderWidth : 1;
+            if (item.type === "line") {
+              const x1 = item.x1 * 10;
+              const y1 = item.y1 * 10;
+              const x2 = item.x2 * 10;
+              const y2 = item.y2 * 10;
+              return `
+                <g data-id="${item.id}" style="pointer-events:${isEditor && (drawState.tool === "select" || drawState.tool === "eraser") ? "stroke" : "none"};cursor:${drawState.tool === "eraser" ? "not-allowed" : "pointer"};">
+                  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke" />
+                  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${escapeHtml(strokeColor)}" stroke-width="${sw}" stroke-linecap="round" vector-effect="non-scaling-stroke" ${dash} />
+                </g>
+              `;
+            }
+            return `
+              <g data-id="${item.id}" style="pointer-events:${isEditor && (drawState.tool === "select" || drawState.tool === "eraser") ? "stroke" : "none"};cursor:${drawState.tool === "eraser" ? "not-allowed" : "pointer"};">
+                <path d="${escapeHtml(item.d)}" fill="none" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke" />
+                <path d="${escapeHtml(item.d)}" fill="none" stroke="${escapeHtml(strokeColor)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${dash} />
+              </g>
+            `;
+          })
+          .join("");
+
+        // Positioned HTML elements (boxes, texts, images, tables)
+        const htmlEls = elements
+          .filter((item) => item.type !== "line" && item.type !== "path")
+          .map((item) => {
+            const isSel = isEditor && drawState.selectedId === item.id;
+            const bStyle = `${item.borderWidth || 0}px ${item.lineStyle || "solid"} ${item.color || "#000000"}`;
+            const baseStyle = `left:${item.x}%;top:${item.y}%;width:${item.w}%;height:${item.h}%;`;
+            const handles = isSel
+              ? ["nw", "n", "ne", "e", "se", "s", "sw", "w"].map((h) => `<span class="sel-handle" data-h="${h}"></span>`).join("")
+              : "";
+
+            if (item.type === "image") {
+              return `
+                <div class="drawn-el drawn-el-image ${isSel ? "is-selected" : ""}" data-id="${item.id}" style="${baseStyle}border:${item.borderWidth > 0 ? bStyle : "none"};background:${escapeHtml(item.fill || "transparent")};">
+                  <img src="${escapeHtml(item.src || "")}" alt="Logo" />
+                  ${handles}
+                </div>
+              `;
+            }
+
+            if (item.type === "table") {
+              const colgroup = (item.colWidths || []).map((cw) => `<col style="width:${cw}%" />`).join("");
+              const bodyRows = (item.cells || []).map((row, rIdx) => {
+                const rh = (item.rowHeights && item.rowHeights[rIdx]) || (100 / item.cells.length);
+                const tds = row.map((cell, cIdx) => {
+                  if (cell.hidden) return "";
+                  const isCellSel = isSel && drawState.selectedCells.some((sc) => sc.r === rIdx && sc.c === cIdx);
+                  const tdBorder = `${item.borderWidth !== undefined ? item.borderWidth : 1}px ${item.lineStyle || "solid"} ${item.color || "#000000"}`;
+                  const tdStyle = `border:${tdBorder};background:${escapeHtml(cell.fill || "transparent")};color:${escapeHtml(cell.color || "#000000")};font-size:${cell.fontSize || 9}px;font-weight:${cell.bold ? "700" : "400"};text-align:${cell.align || "left"};`;
+                  const content = resolveCellDisplay(cell.text, cell.binding, vals, isEditor);
+                  return `<td colspan="${cell.colspan || 1}" rowspan="${cell.rowspan || 1}" data-tbl-id="${item.id}" data-r="${rIdx}" data-c="${cIdx}" class="${isCellSel ? "is-cell-selected" : ""}" style="${tdStyle}"><div class="cell-inner" style="justify-content:${alignToJustify(cell.align)};">${content}</div></td>`;
+                }).join("");
+                return `<tr style="height:${rh}%;">${tds}</tr>`;
+              }).join("");
+
+              let resizers = "";
+              if (isSel) {
+                let accX = 0;
+                for (let ci = 0; ci < item.colWidths.length - 1; ci++) {
+                  accX += item.colWidths[ci];
+                  resizers += `<div class="tbl-col-resizer" data-res-col="${ci}" style="left:${accX}%;"></div>`;
+                }
+                let accY = 0;
+                for (let ri = 0; ri < item.rowHeights.length - 1; ri++) {
+                  accY += item.rowHeights[ri];
+                  resizers += `<div class="tbl-row-resizer" data-res-row="${ri}" style="top:${accY}%;"></div>`;
+                }
+              }
+
+              return `
+                <div class="drawn-el drawn-el-table ${isSel ? "is-selected" : ""}" data-id="${item.id}" style="${baseStyle}">
+                  <table class="drawn-table"><colgroup>${colgroup}</colgroup><tbody>${bodyRows}</tbody></table>
+                  ${resizers}
+                  ${handles}
+                </div>
+              `;
+            }
+
+            const isBox = item.type === "box";
+            const style = `${baseStyle}border:${item.borderWidth > 0 ? bStyle : "none"};background:${escapeHtml(item.fill || "transparent")};color:${escapeHtml(item.color || "#000000")};font-size:${item.fontSize || 10}px;font-weight:${item.bold ? "700" : "400"};text-align:${item.align || "left"};`;
+            const inner = resolveCellDisplay(item.text, item.binding, vals, isEditor);
+            return `
+              <div class="drawn-el ${isBox ? "drawn-el-box" : "drawn-el-text"} ${isSel ? "is-selected" : ""}" data-id="${item.id}" style="${style}">
+                <div class="drawn-inner" style="text-align:${item.align || "left"};">${inner}</div>
+                ${handles}
+              </div>
+            `;
+          })
+          .join("");
+
+        // Line endpoint handles when a line is selected in the editor
+        let lineHandles = "";
+        if (isEditor && drawState.selectedId) {
+          const sel = elements.find((item) => item.id === drawState.selectedId);
+          if (sel && sel.type === "line") {
+            lineHandles = `
+              <span class="line-handle" data-end="1" style="left:${sel.x1}%;top:${sel.y1}%;"></span>
+              <span class="line-handle" data-end="2" style="left:${sel.x2}%;top:${sel.y2}%;"></span>
+            `;
+          }
+        }
+
+        const svgCls = `drawn-svg-layer ${isEditor && (drawState.tool === "select" || drawState.tool === "eraser") ? "is-interactive" : ""}`;
+        return `
+          <div class="drawn-slip-surface">
+            <svg class="${svgCls}" viewBox="0 0 1000 1000" preserveAspectRatio="none">${svgShapes}</svg>
+            ${htmlEls}
+            ${lineHandles}
+          </div>
+        `;
+      }
+
+      function applyDrawBoardSize() {
+        const aspect = drawState.doc.aspectLayout || "layout-4";
+        const size = DRAW_ASPECT_SIZES[aspect] || DRAW_ASPECT_SIZES["layout-4"];
+        el.drawArtboard.style.width = `${size.w}px`;
+        el.drawArtboard.style.height = `${size.h}px`;
+        el.drawArtboard.classList.toggle("has-grid", drawState.showGrid);
+        el.drawArtboardWrap.style.transform = `scale(${drawState.zoom})`;
+        el.drawAspectGroup.querySelectorAll(".draw-tool-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.aspect === aspect);
+        });
+        el.drawZoomGroup.querySelectorAll(".draw-tool-btn").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.zoom) === drawState.zoom);
+        });
+        el.drawGridToggle.classList.toggle("is-active", drawState.showGrid);
+        el.drawSnapToggle.classList.toggle("is-active", drawState.snap);
+        el.drawRealDataToggle.classList.toggle("is-active", drawState.realData);
+      }
+
+      function renderDrawBoard() {
+        applyDrawBoardSize();
+        el.drawArtboard.className = `draw-artboard ${drawState.showGrid ? "has-grid" : ""} tool-${drawState.tool}`;
+        el.drawArtboard.innerHTML = buildDrawnSurfaceHtml(drawState.doc, null, null, true);
+        if (state.sidebarMode === "draw") {
+          el.printBtn.disabled = state.workers.length === 0 || drawState.doc.elements.length === 0;
+        }
+        populateDrawnTemplateSelect();
+      }
+
+      function getSelectedDrawEl() {
+        return drawState.doc.elements.find((item) => item.id === drawState.selectedId) || null;
+      }
+
+      function getSelectedTargetObj() {
+        const item = getSelectedDrawEl();
+        if (!item) return null;
+        if (item.type === "table" && drawState.selectedCells.length === 1) {
+          const sc = drawState.selectedCells[0];
+          return item.cells[sc.r] && item.cells[sc.r][sc.c] ? item.cells[sc.r][sc.c] : item;
+        }
+        return item;
+      }
+
+      function syncDrawInspector() {
+        const item = getSelectedDrawEl();
+        if (!item) {
+          el.drawInspectorEmpty.style.display = "block";
+          el.drawInspectorBody.style.display = "none";
+          return;
+        }
+        el.drawInspectorEmpty.style.display = "none";
+        el.drawInspectorBody.style.display = "flex";
+
+        const isTable = item.type === "table";
+        const hasSingleCell = isTable && drawState.selectedCells.length === 1;
+        const target = getSelectedTargetObj();
+        const isVector = item.type === "line" || item.type === "path";
+        const isImage = item.type === "image";
+
+        el.inspBindWrap.style.display = (!isVector && !isImage && (!isTable || hasSingleCell)) ? "flex" : "none";
+        el.inspTextProps.style.display = (!isVector && !isImage && (!isTable || hasSingleCell)) ? "grid" : "none";
+        el.inspFillWrap.style.display = (!isVector && (!isTable || hasSingleCell)) ? "flex" : "none";
+        el.inspTableOps.style.display = isTable ? "flex" : "none";
+
+        if (!isVector && !isImage) {
+          el.inspBinding.value = target.binding || "";
+          el.inspFontSize.value = String(target.fontSize || (isTable ? 9 : 10));
+          el.inspBoldBtn.classList.toggle("is-active", Boolean(target.bold));
+          el.drawInspectorBody.querySelectorAll("[data-dalign]").forEach((b) => {
+            b.classList.toggle("is-active", (target.align || "left") === b.dataset.dalign);
+          });
+        }
+        el.inspBorderW.value = String(item.borderWidth !== undefined ? item.borderWidth : 1);
+        el.inspLineStyle.value = item.lineStyle || "solid";
+        el.inspFill.value = target.fill || item.fill || "transparent";
+        el.inspColor.value = (target.color || item.color || "#000000").slice(0, 7);
+
+        if (isTable) {
+          el.tblMergeBtn.disabled = drawState.selectedCells.length < 2;
+          const cObj = hasSingleCell ? target : null;
+          el.tblSplitBtn.disabled = !(cObj && ((cObj.colspan || 1) > 1 || (cObj.rowspan || 1) > 1));
+        }
+      }
+
+      function populateDrawChipsAndBindings() {
+        el.drawDataChips.innerHTML = DRAW_DATA_FIELDS
+          .map((f) => `<div class="data-chip" draggable="true" data-binding-key="${f.key}">${escapeHtml(f.label)}</div>`)
+          .join("");
+        el.inspBinding.innerHTML = `<option value="">— Static Text —</option>` + DRAW_DATA_FIELDS
+          .map((f) => `<option value="${f.key}">${escapeHtml(f.label)}</option>`)
+          .join("");
+      }
+
+      function setDrawTool(tool) {
+        drawState.tool = tool;
+        el.tableGridPopover.style.display = "none";
+        drawState.pendingTableRect = null;
+        el.drawTools.querySelectorAll(".draw-tool-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.tool === tool);
+        });
+        el.drawArtboard.className = `draw-artboard ${drawState.showGrid ? "has-grid" : ""} tool-${tool}`;
+        const interactive = tool === "select" || tool === "eraser";
+        el.drawArtboard.querySelectorAll(".drawn-svg-layer g[data-id]").forEach((g) => {
+          g.style.pointerEvents = interactive ? "stroke" : "none";
+          g.style.cursor = tool === "eraser" ? "not-allowed" : "pointer";
+        });
+      }
+
+      function clientToArtboardPct(clientX, clientY) {
+        const rect = el.drawArtboard.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * 100,
+          y: ((clientY - rect.top) / rect.height) * 100
+        };
+      }
+
+      // Create Table helper
+      function insertDrawnTable(rect, rows, cols) {
+        const rCount = Math.min(20, Math.max(1, parseInt(rows, 10) || 3));
+        const cCount = Math.min(10, Math.max(1, parseInt(cols, 10) || 3));
+        const colWidths = Array.from({ length: cCount }, () => Math.round((100 / cCount) * 100) / 100);
+        const rowHeights = Array.from({ length: rCount }, () => Math.round((100 / rCount) * 100) / 100);
+        const cells = Array.from({ length: rCount }, () =>
+          Array.from({ length: cCount }, () => ({
+            text: "", binding: "", colspan: 1, rowspan: 1, hidden: false,
+            align: "left", bold: false, fontSize: 9, fill: "transparent", color: "#000000"
+          }))
+        );
+        pushDrawHistory();
+        const tbl = {
+          id: drawUid("tbl"), type: "table",
+          x: rect.x, y: rect.y, w: Math.max(12, rect.w), h: Math.max(8, rect.h),
+          colWidths, rowHeights, cells,
+          borderWidth: 1, lineStyle: "solid", color: "#000000"
+        };
+        drawState.doc.elements.push(tbl);
+        drawState.selectedId = tbl.id;
+        drawState.selectedCells = [{ r: 0, c: 0 }];
+        setDrawTool("select");
+        renderDrawBoard();
+        syncDrawInspector();
+      }
+
+      // Pointer interactions on the Draw Artboard
+      let activeDrag = null;
+
+      el.drawArtboard.addEventListener("pointerdown", (e) => {
+        if (e.target.isContentEditable) return;
+        const target = e.target;
+        const pt = clientToArtboardPct(e.clientX, e.clientY);
+
+        // Eraser deletes clicked element or SVG stroke immediately
+        if (drawState.tool === "eraser") {
+          const hitEl = target.closest("[data-id]");
+          if (hitEl) {
+            const id = hitEl.dataset.id;
+            pushDrawHistory();
+            drawState.doc.elements = drawState.doc.elements.filter((item) => item.id !== id);
+            if (drawState.selectedId === id) {
+              drawState.selectedId = null;
+              drawState.selectedCells = [];
+            }
+            renderDrawBoard();
+            syncDrawInspector();
+          }
+          return;
+        }
+
+        // Text placement tool
+        if (drawState.tool === "text") {
+          pushDrawHistory();
+          const txtEl = {
+            id: drawUid("txt"), type: "text",
+            x: snapPct(pt.x), y: snapPct(pt.y), w: 28, h: 5,
+            text: "Label", binding: "",
+            fontSize: 10, bold: false, align: "left",
+            borderWidth: 0, lineStyle: "solid", fill: "transparent", color: "#000000"
+          };
+          drawState.doc.elements.push(txtEl);
+          drawState.selectedId = txtEl.id;
+          drawState.selectedCells = [];
+          setDrawTool("select");
+          renderDrawBoard();
+          syncDrawInspector();
+          const node = el.drawArtboard.querySelector(`[data-id="${txtEl.id}"] .drawn-inner`);
+          if (node) startInlineEdit(node, txtEl, null);
+          return;
+        }
+
+        // Freehand Pen stroke
+        if (drawState.tool === "pen") {
+          e.preventDefault();
+          const svg = el.drawArtboard.querySelector(".drawn-svg-layer");
+          const sx = Math.round(Math.min(1000, Math.max(0, pt.x * 10)));
+          const sy = Math.round(Math.min(1000, Math.max(0, pt.y * 10)));
+          const pts = [{ x: sx, y: sy }];
+          const previewPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          previewPath.setAttribute("fill", "none");
+          previewPath.setAttribute("stroke", "#000000");
+          previewPath.setAttribute("stroke-width", "1.5");
+          previewPath.setAttribute("stroke-linecap", "round");
+          previewPath.setAttribute("stroke-linejoin", "round");
+          previewPath.setAttribute("vector-effect", "non-scaling-stroke");
+          previewPath.setAttribute("d", `M ${sx} ${sy}`);
+          if (svg) svg.appendChild(previewPath);
+          activeDrag = { kind: "pen", pts, previewPath };
+          el.drawArtboard.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // Rubberband draw for Box / Line / Table
+        if (drawState.tool === "box" || drawState.tool === "line" || drawState.tool === "table") {
+          e.preventDefault();
+          const rb = document.createElement("div");
+          rb.className = "draw-rubberband";
+          el.drawArtboard.appendChild(rb);
+          let linePreview = null;
+          if (drawState.tool === "line") {
+            rb.style.display = "none";
+            const svg = el.drawArtboard.querySelector(".drawn-svg-layer");
+            linePreview = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            linePreview.setAttribute("stroke", "#2563eb");
+            linePreview.setAttribute("stroke-width", "1.5");
+            linePreview.setAttribute("vector-effect", "non-scaling-stroke");
+            if (svg) svg.appendChild(linePreview);
+          }
+          activeDrag = { kind: `draw-${drawState.tool}`, startX: snapPct(pt.x), startY: snapPct(pt.y), curX: snapPct(pt.x), curY: snapPct(pt.y), rb, linePreview };
+          el.drawArtboard.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // Select tool interactions: handles, table resizers, cells, move
+        const lineHandle = target.closest(".line-handle");
+        if (lineHandle && drawState.selectedId) {
+          const item = getSelectedDrawEl();
+          if (item && item.type === "line") {
+            e.preventDefault();
+            pushDrawHistory();
+            activeDrag = { kind: "line-end", item, end: lineHandle.dataset.end };
+            el.drawArtboard.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        const selHandle = target.closest(".sel-handle");
+        if (selHandle && drawState.selectedId) {
+          const item = getSelectedDrawEl();
+          if (item) {
+            e.preventDefault();
+            pushDrawHistory();
+            activeDrag = {
+              kind: "resize", item, handle: selHandle.dataset.h,
+              startX: pt.x, startY: pt.y,
+              orig: { x: item.x, y: item.y, w: item.w, h: item.h }
+            };
+            el.drawArtboard.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        const colRes = target.closest(".tbl-col-resizer");
+        if (colRes && drawState.selectedId) {
+          const item = getSelectedDrawEl();
+          if (item && item.type === "table") {
+            e.preventDefault();
+            pushDrawHistory();
+            activeDrag = {
+              kind: "tbl-col", item, idx: parseInt(colRes.dataset.resCol, 10),
+              startX: pt.x, origWidths: item.colWidths.slice()
+            };
+            el.drawArtboard.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        const rowRes = target.closest(".tbl-row-resizer");
+        if (rowRes && drawState.selectedId) {
+          const item = getSelectedDrawEl();
+          if (item && item.type === "table") {
+            e.preventDefault();
+            pushDrawHistory();
+            activeDrag = {
+              kind: "tbl-row", item, idx: parseInt(rowRes.dataset.resRow, 10),
+              startY: pt.y, origHeights: item.rowHeights.slice()
+            };
+            el.drawArtboard.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        const tdHit = target.closest("td[data-tbl-id]");
+        if (tdHit) {
+          const tblId = tdHit.dataset.tblId;
+          const r = parseInt(tdHit.dataset.r, 10);
+          const c = parseInt(tdHit.dataset.c, 10);
+          const tbl = drawState.doc.elements.find((x) => x.id === tblId);
+          if (tbl) {
+            const sameCell = drawState.selectedId === tblId
+              && !e.shiftKey
+              && drawState.selectedCells.length === 1
+              && drawState.selectedCells[0].r === r
+              && drawState.selectedCells[0].c === c;
+            if (!sameCell) {
+              drawState.selectedId = tblId;
+              if (e.shiftKey && drawState.selectedCells.length > 0) {
+                const exists = drawState.selectedCells.some((sc) => sc.r === r && sc.c === c);
+                if (!exists) drawState.selectedCells.push({ r, c });
+              } else {
+                drawState.selectedCells = [{ r, c }];
+              }
+              renderDrawBoard();
+              syncDrawInspector();
+            }
+            if (!e.shiftKey && e.detail < 2) {
+              activeDrag = { kind: "move", item: tbl, startX: pt.x, startY: pt.y, origX: tbl.x, origY: tbl.y, moved: false };
+              el.drawArtboard.setPointerCapture(e.pointerId);
+            }
+          }
+          return;
+        }
+
+        const elHit = target.closest("[data-id]");
+        if (elHit) {
+          const id = elHit.dataset.id;
+          const item = drawState.doc.elements.find((x) => x.id === id);
+          if (item) {
+            const alreadySelected = drawState.selectedId === id && drawState.selectedCells.length === 0;
+            if (!alreadySelected) {
+              drawState.selectedId = id;
+              drawState.selectedCells = [];
+              renderDrawBoard();
+              syncDrawInspector();
+            }
+            if (item.type !== "path" && e.detail < 2) {
+              activeDrag = {
+                kind: item.type === "line" ? "move-line" : "move",
+                item, startX: pt.x, startY: pt.y,
+                origX: item.x, origY: item.y,
+                origX1: item.x1, origY1: item.y1, origX2: item.x2, origY2: item.y2,
+                moved: false
+              };
+              el.drawArtboard.setPointerCapture(e.pointerId);
+            }
+          }
+          return;
+        }
+
+        if (drawState.selectedId !== null || drawState.selectedCells.length > 0) {
+          drawState.selectedId = null;
+          drawState.selectedCells = [];
+          renderDrawBoard();
+          syncDrawInspector();
+        }
+      });
+
+      el.drawArtboard.addEventListener("pointermove", (e) => {
+        if (!activeDrag) return;
+        const pt = clientToArtboardPct(e.clientX, e.clientY);
+
+        if (activeDrag.kind === "pen") {
+          const nx = Math.round(Math.min(1000, Math.max(0, pt.x * 10)));
+          const ny = Math.round(Math.min(1000, Math.max(0, pt.y * 10)));
+          const last = activeDrag.pts[activeDrag.pts.length - 1];
+          if (Math.hypot(nx - last.x, ny - last.y) < 4) return;
+          activeDrag.pts.push({ x: nx, y: ny });
+          let d = `M ${activeDrag.pts[0].x} ${activeDrag.pts[0].y}`;
+          for (let i = 1; i < activeDrag.pts.length - 1; i++) {
+            const mx = Math.round((activeDrag.pts[i].x + activeDrag.pts[i + 1].x) / 2);
+            const my = Math.round((activeDrag.pts[i].y + activeDrag.pts[i + 1].y) / 2);
+            d += ` Q ${activeDrag.pts[i].x} ${activeDrag.pts[i].y} ${mx} ${my}`;
+          }
+          const lp = activeDrag.pts[activeDrag.pts.length - 1];
+          d += ` L ${lp.x} ${lp.y}`;
+          activeDrag.previewPath.setAttribute("d", d);
+          return;
+        }
+
+        if (activeDrag.kind === "draw-box" || activeDrag.kind === "draw-table") {
+          const cx = snapPct(pt.x, e.altKey);
+          const cy = snapPct(pt.y, e.altKey);
+          activeDrag.curX = cx;
+          activeDrag.curY = cy;
+          const x = Math.min(activeDrag.startX, cx);
+          const y = Math.min(activeDrag.startY, cy);
+          const w = Math.abs(cx - activeDrag.startX);
+          const h = Math.abs(cy - activeDrag.startY);
+          activeDrag.rb.style.left = `${x}%`;
+          activeDrag.rb.style.top = `${y}%`;
+          activeDrag.rb.style.width = `${w}%`;
+          activeDrag.rb.style.height = `${h}%`;
+          return;
+        }
+
+        if (activeDrag.kind === "draw-line") {
+          let x2 = snapPct(pt.x, e.altKey);
+          let y2 = snapPct(pt.y, e.altKey);
+          const dx = Math.abs(x2 - activeDrag.startX);
+          const dy = Math.abs(y2 - activeDrag.startY);
+          if (e.shiftKey || dy <= 2.2) {
+            if (dx >= dy) y2 = activeDrag.startY;
+          }
+          if (e.shiftKey || dx <= 2.2) {
+            if (dy > dx) x2 = activeDrag.startX;
+          }
+          activeDrag.curX = x2;
+          activeDrag.curY = y2;
+          activeDrag.linePreview.setAttribute("x1", activeDrag.startX * 10);
+          activeDrag.linePreview.setAttribute("y1", activeDrag.startY * 10);
+          activeDrag.linePreview.setAttribute("x2", x2 * 10);
+          activeDrag.linePreview.setAttribute("y2", y2 * 10);
+          return;
+        }
+
+        if (activeDrag.kind === "line-end") {
+          const item = activeDrag.item;
+          let nx = snapPct(pt.x, e.altKey);
+          let ny = snapPct(pt.y, e.altKey);
+          const ox = activeDrag.end === "1" ? item.x2 : item.x1;
+          const oy = activeDrag.end === "1" ? item.y2 : item.y1;
+          if (e.shiftKey || Math.abs(ny - oy) <= 1.8) {
+            if (Math.abs(nx - ox) >= Math.abs(ny - oy)) ny = oy;
+          }
+          if (e.shiftKey || Math.abs(nx - ox) <= 1.8) {
+            if (Math.abs(ny - oy) > Math.abs(nx - ox)) nx = ox;
+          }
+          if (activeDrag.end === "1") { item.x1 = nx; item.y1 = ny; }
+          else { item.x2 = nx; item.y2 = ny; }
+          const g = el.drawArtboard.querySelector(`g[data-id="${item.id}"]`);
+          if (g) {
+            g.querySelectorAll("line").forEach((ln) => {
+              ln.setAttribute("x1", item.x1 * 10);
+              ln.setAttribute("y1", item.y1 * 10);
+              ln.setAttribute("x2", item.x2 * 10);
+              ln.setAttribute("y2", item.y2 * 10);
+            });
+          }
+          const h = el.drawArtboard.querySelector(`.line-handle[data-end="${activeDrag.end}"]`);
+          if (h) {
+            h.style.left = `${nx}%`;
+            h.style.top = `${ny}%`;
+          }
+          return;
+        }
+
+        if (activeDrag.kind === "move") {
+          const dx = pt.x - activeDrag.startX;
+          const dy = pt.y - activeDrag.startY;
+          if (!activeDrag.moved && Math.hypot(dx, dy) < 0.8) return;
+          if (!activeDrag.moved) {
+            pushDrawHistory();
+            activeDrag.moved = true;
+          }
+          activeDrag.item.x = snapPct(activeDrag.origX + dx, e.altKey);
+          activeDrag.item.y = snapPct(activeDrag.origY + dy, e.altKey);
+          const domEl = el.drawArtboard.querySelector(`[data-id="${activeDrag.item.id}"]`);
+          if (domEl) {
+            domEl.style.left = `${activeDrag.item.x}%`;
+            domEl.style.top = `${activeDrag.item.y}%`;
+          }
+          return;
+        }
+
+        if (activeDrag.kind === "move-line") {
+          const dx = pt.x - activeDrag.startX;
+          const dy = pt.y - activeDrag.startY;
+          if (!activeDrag.moved && Math.hypot(dx, dy) < 0.8) return;
+          if (!activeDrag.moved) {
+            pushDrawHistory();
+            activeDrag.moved = true;
+          }
+          const item = activeDrag.item;
+          item.x1 = snapPct(activeDrag.origX1 + dx, e.altKey);
+          item.y1 = snapPct(activeDrag.origY1 + dy, e.altKey);
+          item.x2 = snapPct(activeDrag.origX2 + dx, e.altKey);
+          item.y2 = snapPct(activeDrag.origY2 + dy, e.altKey);
+          const g = el.drawArtboard.querySelector(`g[data-id="${item.id}"]`);
+          if (g) {
+            g.querySelectorAll("line").forEach((ln) => {
+              ln.setAttribute("x1", item.x1 * 10);
+              ln.setAttribute("y1", item.y1 * 10);
+              ln.setAttribute("x2", item.x2 * 10);
+              ln.setAttribute("y2", item.y2 * 10);
+            });
+          }
+          const h1 = el.drawArtboard.querySelector('.line-handle[data-end="1"]');
+          const h2 = el.drawArtboard.querySelector('.line-handle[data-end="2"]');
+          if (h1) { h1.style.left = `${item.x1}%`; h1.style.top = `${item.y1}%`; }
+          if (h2) { h2.style.left = `${item.x2}%`; h2.style.top = `${item.y2}%`; }
+          return;
+        }
+
+        if (activeDrag.kind === "resize") {
+          const { item, handle, orig } = activeDrag;
+          let { x, y, w, h } = orig;
+          const dx = pt.x - activeDrag.startX;
+          const dy = pt.y - activeDrag.startY;
+          if (handle.includes("e")) w = Math.max(3, orig.w + dx);
+          if (handle.includes("s")) h = Math.max(2.5, orig.h + dy);
+          if (handle.includes("w")) {
+            const nw = Math.max(3, orig.w - dx);
+            x = orig.x + (orig.w - nw);
+            w = nw;
+          }
+          if (handle.includes("n")) {
+            const nh = Math.max(2.5, orig.h - dy);
+            y = orig.y + (orig.h - nh);
+            h = nh;
+          }
+          if (e.shiftKey && orig.h > 0) {
+            const ratio = orig.w / orig.h;
+            if (handle.includes("e") || handle.includes("w")) h = Math.max(2.5, w / ratio);
+            else w = Math.max(3, h * ratio);
+          }
+          item.x = snapPct(x, e.altKey);
+          item.y = snapPct(y, e.altKey);
+          item.w = Math.round(w * 100) / 100;
+          item.h = Math.round(h * 100) / 100;
+          const domEl = el.drawArtboard.querySelector(`[data-id="${item.id}"]`);
+          if (domEl) {
+            domEl.style.left = `${item.x}%`;
+            domEl.style.top = `${item.y}%`;
+            domEl.style.width = `${item.w}%`;
+            domEl.style.height = `${item.h}%`;
+          }
+          return;
+        }
+
+        if (activeDrag.kind === "tbl-col") {
+          const { item, idx, origWidths } = activeDrag;
+          const relDelta = ((pt.x - activeDrag.startX) / item.w) * 100;
+          const pairSum = origWidths[idx] + origWidths[idx + 1];
+          const nw = Math.min(pairSum - 5, Math.max(5, origWidths[idx] + relDelta));
+          item.colWidths[idx] = Math.round(nw * 100) / 100;
+          item.colWidths[idx + 1] = Math.round((pairSum - nw) * 100) / 100;
+          const tblWrap = el.drawArtboard.querySelector(`[data-id="${item.id}"]`);
+          if (tblWrap) {
+            const cols = tblWrap.querySelectorAll("colgroup col");
+            if (cols[idx]) cols[idx].style.width = `${item.colWidths[idx]}%`;
+            if (cols[idx + 1]) cols[idx + 1].style.width = `${item.colWidths[idx + 1]}%`;
+            let accX = 0;
+            for (let ci = 0; ci <= idx; ci++) accX += item.colWidths[ci];
+            const rail = tblWrap.querySelector(`.tbl-col-resizer[data-res-col="${idx}"]`);
+            if (rail) rail.style.left = `${accX}%`;
+          }
+          return;
+        }
+
+        if (activeDrag.kind === "tbl-row") {
+          const { item, idx, origHeights } = activeDrag;
+          const relDelta = ((pt.y - activeDrag.startY) / item.h) * 100;
+          const pairSum = origHeights[idx] + origHeights[idx + 1];
+          const nh = Math.min(pairSum - 5, Math.max(5, origHeights[idx] + relDelta));
+          item.rowHeights[idx] = Math.round(nh * 100) / 100;
+          item.rowHeights[idx + 1] = Math.round((pairSum - nh) * 100) / 100;
+          const tblWrap = el.drawArtboard.querySelector(`[data-id="${item.id}"]`);
+          if (tblWrap) {
+            const rows = tblWrap.querySelectorAll("tbody tr");
+            if (rows[idx]) rows[idx].style.height = `${item.rowHeights[idx]}%`;
+            if (rows[idx + 1]) rows[idx + 1].style.height = `${item.rowHeights[idx + 1]}%`;
+            let accY = 0;
+            for (let ri = 0; ri <= idx; ri++) accY += item.rowHeights[ri];
+            const rail = tblWrap.querySelector(`.tbl-row-resizer[data-res-row="${idx}"]`);
+            if (rail) rail.style.top = `${accY}%`;
+          }
+        }
+      });
+
+      el.drawArtboard.addEventListener("pointerup", () => {
+        if (!activeDrag) return;
+        const d = activeDrag;
+        activeDrag = null;
+
+        if (d.kind === "pen") {
+          if (d.pts.length >= 2) {
+            pushDrawHistory();
+            const pathObj = {
+              id: drawUid("pth"), type: "path",
+              d: d.previewPath.getAttribute("d"),
+              borderWidth: 1.5, lineStyle: "solid", color: "#000000"
+            };
+            drawState.doc.elements.push(pathObj);
+            drawState.selectedId = pathObj.id;
+            renderDrawBoard();
+            syncDrawInspector();
+          } else if (d.previewPath && d.previewPath.parentNode) {
+            d.previewPath.parentNode.removeChild(d.previewPath);
+          }
+          return;
+        }
+
+        if (d.kind === "draw-box") {
+          if (d.rb && d.rb.parentNode) d.rb.parentNode.removeChild(d.rb);
+          const x = Math.min(d.startX, d.curX);
+          const y = Math.min(d.startY, d.curY);
+          const w = Math.abs(d.curX - d.startX);
+          const h = Math.abs(d.curY - d.startY);
+          if (w >= 2 && h >= 1.5) {
+            pushDrawHistory();
+            const box = {
+              id: drawUid("box"), type: "box",
+              x, y, w, h, text: "", binding: "",
+              fontSize: 9.5, bold: false, align: "left",
+              borderWidth: 1, lineStyle: "solid", fill: "transparent", color: "#000000"
+            };
+            drawState.doc.elements.push(box);
+            drawState.selectedId = box.id;
+            drawState.selectedCells = [];
+            setDrawTool("select");
+            renderDrawBoard();
+            syncDrawInspector();
+          }
+          return;
+        }
+
+        if (d.kind === "draw-line") {
+          if (d.rb && d.rb.parentNode) d.rb.parentNode.removeChild(d.rb);
+          if (d.linePreview && d.linePreview.parentNode) d.linePreview.parentNode.removeChild(d.linePreview);
+          if (Math.hypot(d.curX - d.startX, d.curY - d.startY) >= 2) {
+            pushDrawHistory();
+            const ln = {
+              id: drawUid("ln"), type: "line",
+              x1: d.startX, y1: d.startY, x2: d.curX, y2: d.curY,
+              borderWidth: 1, lineStyle: "solid", color: "#000000"
+            };
+            drawState.doc.elements.push(ln);
+            drawState.selectedId = ln.id;
+            drawState.selectedCells = [];
+            setDrawTool("select");
+            renderDrawBoard();
+            syncDrawInspector();
+          }
+          return;
+        }
+
+        if (d.kind === "draw-table") {
+          if (d.rb && d.rb.parentNode) d.rb.parentNode.removeChild(d.rb);
+          const x = Math.min(d.startX, d.curX);
+          const y = Math.min(d.startY, d.curY);
+          const w = Math.max(20, Math.abs(d.curX - d.startX));
+          const h = Math.max(12, Math.abs(d.curY - d.startY));
+          drawState.pendingTableRect = { x, y, w, h };
+          el.tableGridPopover.style.display = "flex";
+          el.tableGridPopover.style.left = "50%";
+          el.tableGridPopover.style.top = "16px";
+          el.tableGridPopover.style.transform = "translateX(-50%)";
+          el.tblPopRows.focus();
+          return;
+        }
+
+        if (d.kind === "line-end" || d.kind === "move-line" || d.kind === "tbl-col" || d.kind === "tbl-row") {
+          renderDrawBoard();
+        }
+      });
+
+      el.drawArtboard.addEventListener("pointercancel", () => {
+        if (!activeDrag) return;
+        const d = activeDrag;
+        activeDrag = null;
+        if (d.rb && d.rb.parentNode) d.rb.parentNode.removeChild(d.rb);
+        if (d.linePreview && d.linePreview.parentNode) d.linePreview.parentNode.removeChild(d.linePreview);
+        if (d.previewPath && d.previewPath.parentNode) d.previewPath.parentNode.removeChild(d.previewPath);
+        renderDrawBoard();
+      });
+
+      function startInlineEdit(editableNode, ownerItem, cellCoords) {
+        const targetObj = cellCoords ? ownerItem.cells[cellCoords.r][cellCoords.c] : ownerItem;
+        const origText = targetObj.text || "";
+        const origBinding = targetObj.binding || "";
+        let cancelled = false;
+        editableNode.contentEditable = "true";
+        editableNode.textContent = origText;
+        editableNode.focus();
+        const range = document.createRange();
+        range.selectNodeContents(editableNode);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        const commit = () => {
+          editableNode.contentEditable = "false";
+          editableNode.removeEventListener("blur", commit);
+          editableNode.removeEventListener("keydown", onKey);
+          if (cancelled) {
+            targetObj.text = origText;
+            targetObj.binding = origBinding;
+          } else {
+            const nextText = (editableNode.innerText || "").replace(/\r\n/g, "\n");
+            if (nextText !== origText || origBinding) {
+              pushDrawHistory();
+              targetObj.binding = "";
+              targetObj.text = nextText;
+            }
+          }
+          renderDrawBoard();
+          syncDrawInspector();
+        };
+        const onKey = (ev) => {
+          if (ev.key === "Escape") {
+            cancelled = true;
+            editableNode.blur();
+          } else if (ev.key === "Enter" && !ev.shiftKey) {
+            ev.preventDefault();
+            editableNode.blur();
+          }
+        };
+        editableNode.addEventListener("blur", commit);
+        editableNode.addEventListener("keydown", onKey);
+      }
+
+      el.drawArtboard.addEventListener("dblclick", (e) => {
+        const td = e.target.closest("td[data-tbl-id]");
+        if (td) {
+          const tbl = drawState.doc.elements.find((x) => x.id === td.dataset.tblId);
+          const inner = td.querySelector(".cell-inner");
+          if (tbl && inner) startInlineEdit(inner, tbl, { r: parseInt(td.dataset.r, 10), c: parseInt(td.dataset.c, 10) });
+          return;
+        }
+        const hit = e.target.closest(".drawn-el-box, .drawn-el-text");
+        if (hit) {
+          const item = drawState.doc.elements.find((x) => x.id === hit.dataset.id);
+          const inner = hit.querySelector(".drawn-inner");
+          if (item && inner) startInlineEdit(inner, item, null);
+        }
+      });
+
+      // Drag-and-Drop Data Chips from Left Sidebar onto Canvas, Box, or Table Cell
+      el.drawDataChips.addEventListener("dragstart", (e) => {
+        const chip = e.target.closest(".data-chip");
+        if (!chip || !e.dataTransfer) return;
+        e.dataTransfer.setData("application/x-wage-field", chip.dataset.bindingKey);
+        e.dataTransfer.effectAllowed = "copy";
+      });
+
+      el.drawArtboard.addEventListener("dragover", (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("application/x-wage-field")) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        el.drawArtboard.querySelectorAll(".is-drop-cell").forEach((n) => n.classList.remove("is-drop-cell"));
+        const td = e.target.closest("td[data-tbl-id]");
+        const box = e.target.closest(".drawn-el-box, .drawn-el-text");
+        if (td) td.classList.add("is-drop-cell");
+        else if (box) box.classList.add("is-drop-cell");
+      });
+
+      el.drawArtboard.addEventListener("dragleave", (e) => {
+        const td = e.target.closest(".is-drop-cell");
+        if (td) td.classList.remove("is-drop-cell");
+      });
+
+      el.drawArtboard.addEventListener("drop", (e) => {
+        const key = e.dataTransfer && e.dataTransfer.getData("application/x-wage-field");
+        if (!key) return;
+        e.preventDefault();
+        e.stopPropagation();
+        el.drawArtboard.querySelectorAll(".is-drop-cell").forEach((n) => n.classList.remove("is-drop-cell"));
+
+        const td = e.target.closest("td[data-tbl-id]");
+        if (td) {
+          const tbl = drawState.doc.elements.find((x) => x.id === td.dataset.tblId);
+          if (tbl) {
+            const r = parseInt(td.dataset.r, 10);
+            const c = parseInt(td.dataset.c, 10);
+            pushDrawHistory();
+            tbl.cells[r][c].binding = key;
+            tbl.cells[r][c].text = "";
+            drawState.selectedId = tbl.id;
+            drawState.selectedCells = [{ r, c }];
+            renderDrawBoard();
+            syncDrawInspector();
+          }
+          return;
+        }
+
+        const box = e.target.closest(".drawn-el-box, .drawn-el-text");
+        if (box) {
+          const item = drawState.doc.elements.find((x) => x.id === box.dataset.id);
+          if (item) {
+            pushDrawHistory();
+            item.binding = key;
+            item.text = "";
+            drawState.selectedId = item.id;
+            drawState.selectedCells = [];
+            renderDrawBoard();
+            syncDrawInspector();
+          }
+          return;
+        }
+
+        const pt = clientToArtboardPct(e.clientX, e.clientY);
+        pushDrawHistory();
+        const fieldEl = {
+          id: drawUid("fld"), type: "text",
+          x: snapPct(Math.max(0, Math.min(75, pt.x))),
+          y: snapPct(Math.max(0, Math.min(94, pt.y))),
+          w: 26, h: 5,
+          text: "", binding: key,
+          fontSize: 9.5, bold: true, align: "left",
+          borderWidth: 0, lineStyle: "solid", fill: "transparent", color: "#000000"
+        };
+        drawState.doc.elements.push(fieldEl);
+        drawState.selectedId = fieldEl.id;
+        drawState.selectedCells = [];
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      // Table Popover Actions
+      el.tblPopCreateBtn.addEventListener("click", () => {
+        if (!drawState.pendingTableRect) return;
+        insertDrawnTable(drawState.pendingTableRect, el.tblPopRows.value, el.tblPopCols.value);
+        drawState.pendingTableRect = null;
+        el.tableGridPopover.style.display = "none";
+      });
+      el.tblPopCancelBtn.addEventListener("click", () => {
+        drawState.pendingTableRect = null;
+        el.tableGridPopover.style.display = "none";
+      });
+
+      // Toolbar Buttons & Image Upload
+      el.drawTools.addEventListener("click", (e) => {
+        const btn = e.target.closest(".draw-tool-btn");
+        if (!btn) return;
+        if (btn.dataset.tool === "image") {
+          el.drawImageInput.click();
+          return;
+        }
+        setDrawTool(btn.dataset.tool);
+      });
+
+      el.drawImageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          pushDrawHistory();
+          const img = {
+            id: drawUid("img"), type: "image",
+            x: 35, y: 4, w: 30, h: 12,
+            src: String(ev.target.result || ""),
+            borderWidth: 0, lineStyle: "solid", fill: "transparent"
+          };
+          drawState.doc.elements.push(img);
+          drawState.selectedId = img.id;
+          drawState.selectedCells = [];
+          setDrawTool("select");
+          renderDrawBoard();
+          syncDrawInspector();
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      el.drawUndoBtn.addEventListener("click", undoDraw);
+      el.drawRedoBtn.addEventListener("click", redoDraw);
+
+      el.drawAspectGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".draw-tool-btn");
+        if (!btn) return;
+        drawState.doc.aspectLayout = btn.dataset.aspect;
+        el.layoutSelect.value = btn.dataset.aspect;
+        syncLayoutSegmented();
+        applyDrawBoardSize();
+      });
+
+      el.drawZoomGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".draw-tool-btn");
+        if (!btn) return;
+        drawState.zoom = Number(btn.dataset.zoom) || 1;
+        applyDrawBoardSize();
+      });
+
+      el.drawGridToggle.addEventListener("click", () => {
+        drawState.showGrid = !drawState.showGrid;
+        applyDrawBoardSize();
+      });
+
+      el.drawSnapToggle.addEventListener("click", () => {
+        drawState.snap = !drawState.snap;
+        applyDrawBoardSize();
+      });
+
+      el.drawRealDataToggle.addEventListener("click", () => {
+        drawState.realData = !drawState.realData;
+        renderDrawBoard();
+      });
+
+      // Inspector Controls
+      el.inspBinding.addEventListener("change", () => {
+        const t = getSelectedTargetObj();
+        if (!t) return;
+        pushDrawHistory();
+        t.binding = el.inspBinding.value;
+        if (t.binding) t.text = "";
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      let inspFontDirty = false;
+      el.inspFontSize.addEventListener("input", () => {
+        const t = getSelectedTargetObj();
+        if (!t) return;
+        if (!inspFontDirty) { pushDrawHistory(); inspFontDirty = true; }
+        t.fontSize = Math.max(6, Math.min(48, Number(el.inspFontSize.value) || 10));
+        renderDrawBoard();
+      });
+      el.inspFontSize.addEventListener("change", () => { inspFontDirty = false; });
+
+      el.inspBoldBtn.addEventListener("click", () => {
+        const t = getSelectedTargetObj();
+        if (!t) return;
+        pushDrawHistory();
+        t.bold = !t.bold;
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.drawInspectorBody.querySelectorAll("[data-dalign]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = getSelectedTargetObj();
+          if (!t) return;
+          pushDrawHistory();
+          t.align = btn.dataset.dalign;
+          renderDrawBoard();
+          syncDrawInspector();
+        });
+      });
+
+      el.inspBorderW.addEventListener("change", () => {
+        const item = getSelectedDrawEl();
+        if (!item) return;
+        pushDrawHistory();
+        item.borderWidth = Number(el.inspBorderW.value);
+        renderDrawBoard();
+      });
+
+      el.inspLineStyle.addEventListener("change", () => {
+        const item = getSelectedDrawEl();
+        if (!item) return;
+        pushDrawHistory();
+        item.lineStyle = el.inspLineStyle.value;
+        renderDrawBoard();
+      });
+
+      el.inspFill.addEventListener("change", () => {
+        const t = getSelectedTargetObj();
+        if (!t) return;
+        pushDrawHistory();
+        t.fill = el.inspFill.value;
+        renderDrawBoard();
+      });
+
+      let inspColorDirty = false;
+      el.inspColor.addEventListener("input", () => {
+        const t = getSelectedTargetObj();
+        if (!t) return;
+        if (!inspColorDirty) { pushDrawHistory(); inspColorDirty = true; }
+        t.color = el.inspColor.value;
+        renderDrawBoard();
+      });
+      el.inspColor.addEventListener("change", () => { inspColorDirty = false; });
+
+      el.tblMergeBtn.addEventListener("click", () => {
+        const tbl = getSelectedDrawEl();
+        if (!tbl || tbl.type !== "table" || drawState.selectedCells.length < 2) return;
+        let minR = Infinity, maxR = -1, minC = Infinity, maxC = -1;
+        for (const sc of drawState.selectedCells) {
+          const cell = tbl.cells[sc.r][sc.c];
+          minR = Math.min(minR, sc.r);
+          minC = Math.min(minC, sc.c);
+          maxR = Math.max(maxR, sc.r + (cell.rowspan || 1) - 1);
+          maxC = Math.max(maxC, sc.c + (cell.colspan || 1) - 1);
+        }
+        // Expand bounding box to cover any partially overlapping merged cells
+        let expanded = true;
+        while (expanded) {
+          expanded = false;
+          for (let r = 0; r < tbl.cells.length; r++) {
+            for (let c = 0; c < tbl.cells[r].length; c++) {
+              const cell = tbl.cells[r][c];
+              if (cell.hidden) continue;
+              const rEnd = r + (cell.rowspan || 1) - 1;
+              const cEnd = c + (cell.colspan || 1) - 1;
+              if (r <= maxR && rEnd >= minR && c <= maxC && cEnd >= minC) {
+                if (r < minR) { minR = r; expanded = true; }
+                if (rEnd > maxR) { maxR = rEnd; expanded = true; }
+                if (c < minC) { minC = c; expanded = true; }
+                if (cEnd > maxC) { maxC = cEnd; expanded = true; }
+              }
+            }
+          }
+        }
+        pushDrawHistory();
+        const anchor = tbl.cells[minR][minC];
+        anchor.colspan = maxC - minC + 1;
+        anchor.rowspan = maxR - minR + 1;
+        anchor.hidden = false;
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (r === minR && c === minC) continue;
+            tbl.cells[r][c].hidden = true;
+            tbl.cells[r][c].colspan = 1;
+            tbl.cells[r][c].rowspan = 1;
+          }
+        }
+        drawState.selectedCells = [{ r: minR, c: minC }];
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.tblSplitBtn.addEventListener("click", () => {
+        const tbl = getSelectedDrawEl();
+        if (!tbl || tbl.type !== "table" || drawState.selectedCells.length !== 1) return;
+        const { r, c } = drawState.selectedCells[0];
+        const anchor = tbl.cells[r][c];
+        const rs = anchor.rowspan || 1;
+        const cs = anchor.colspan || 1;
+        if (rs <= 1 && cs <= 1) return;
+        pushDrawHistory();
+        for (let rr = r; rr < r + rs; rr++) {
+          for (let cc = c; cc < c + cs; cc++) {
+            tbl.cells[rr][cc].hidden = false;
+            tbl.cells[rr][cc].rowspan = 1;
+            tbl.cells[rr][cc].colspan = 1;
+          }
+        }
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.tblAddRowBtn.addEventListener("click", () => {
+        const tbl = getSelectedDrawEl();
+        if (!tbl || tbl.type !== "table") return;
+        pushDrawHistory();
+        const cols = tbl.colWidths.length;
+        tbl.cells.push(Array.from({ length: cols }, () => ({
+          text: "", binding: "", colspan: 1, rowspan: 1, hidden: false,
+          align: "left", bold: false, fontSize: 9, fill: "transparent", color: "#000000"
+        })));
+        const n = tbl.cells.length;
+        tbl.rowHeights = Array.from({ length: n }, () => Math.round((100 / n) * 100) / 100);
+        renderDrawBoard();
+      });
+
+      el.tblAddColBtn.addEventListener("click", () => {
+        const tbl = getSelectedDrawEl();
+        if (!tbl || tbl.type !== "table") return;
+        pushDrawHistory();
+        for (const row of tbl.cells) {
+          row.push({
+            text: "", binding: "", colspan: 1, rowspan: 1, hidden: false,
+            align: "left", bold: false, fontSize: 9, fill: "transparent", color: "#000000"
+          });
+        }
+        const n = tbl.cells[0].length;
+        tbl.colWidths = Array.from({ length: n }, () => Math.round((100 / n) * 100) / 100);
+        renderDrawBoard();
+      });
+
+      el.inspFrontBtn.addEventListener("click", () => {
+        const idx = drawState.doc.elements.findIndex((x) => x.id === drawState.selectedId);
+        if (idx < 0 || idx === drawState.doc.elements.length - 1) return;
+        pushDrawHistory();
+        const [item] = drawState.doc.elements.splice(idx, 1);
+        drawState.doc.elements.push(item);
+        renderDrawBoard();
+      });
+
+      el.inspBackBtn.addEventListener("click", () => {
+        const idx = drawState.doc.elements.findIndex((x) => x.id === drawState.selectedId);
+        if (idx <= 0) return;
+        pushDrawHistory();
+        const [item] = drawState.doc.elements.splice(idx, 1);
+        drawState.doc.elements.unshift(item);
+        renderDrawBoard();
+      });
+
+      el.inspDupBtn.addEventListener("click", () => {
+        const item = getSelectedDrawEl();
+        if (!item) return;
+        pushDrawHistory();
+        const copy = cloneObj(item);
+        copy.id = drawUid(copy.type.slice(0, 3));
+        if (copy.type === "line") {
+          copy.x1 = Math.min(98, copy.x1 + 3); copy.y1 = Math.min(98, copy.y1 + 3);
+          copy.x2 = Math.min(98, copy.x2 + 3); copy.y2 = Math.min(98, copy.y2 + 3);
+        } else if (copy.type !== "path") {
+          copy.x = Math.min(90, copy.x + 3); copy.y = Math.min(90, copy.y + 3);
+        }
+        drawState.doc.elements.push(copy);
+        drawState.selectedId = copy.id;
+        drawState.selectedCells = [];
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.inspDeleteBtn.addEventListener("click", () => {
+        if (!drawState.selectedId) return;
+        pushDrawHistory();
+        drawState.doc.elements = drawState.doc.elements.filter((x) => x.id !== drawState.selectedId);
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      // Save / Load / Delete / Export / Import / Clear Drawn Slip
+      el.drawnTemplateSelect.addEventListener("change", () => {
+        const id = el.drawnTemplateSelect.value;
+        drawState.history = [];
+        drawState.future = [];
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        if (!id) {
+          drawState.doc = createEmptyDrawDoc();
+        } else {
+          const found = state.drawnTemplates.find((t) => t.id === id);
+          if (found) drawState.doc = cloneObj(found);
+        }
+        syncUndoRedoBtns();
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.drawSaveBtn.addEventListener("click", () => {
+        const name = el.drawnTemplateName.value.trim() || drawState.doc.name || "My Drawn Slip";
+        const idx = state.drawnTemplates.findIndex((t) => t.id === drawState.doc.id || t.name.toLowerCase() === name.toLowerCase());
+        const saved = {
+          ...cloneObj(drawState.doc),
+          id: idx >= 0 ? state.drawnTemplates[idx].id : `drawn-${Date.now()}`,
+          name,
+          layoutType: "drawn",
+          isDrawn: true,
+          isCustom: true
+        };
+        if (idx >= 0) state.drawnTemplates[idx] = saved;
+        else state.drawnTemplates.push(saved);
+        drawState.doc = cloneObj(saved);
+        currentTemplate = cloneObj(saved);
+        saveDrawnTemplatesToStorage();
+        saveActiveTemplateId(saved.id);
+        populateDrawnTemplateSelect();
+        populateTemplateSelect();
+        el.statusAudit.innerHTML = `<span class="designer-badge">Saved Drawing: ${escapeHtml(saved.name)}</span>`;
+      });
+
+      el.drawDeleteBtn.addEventListener("click", () => {
+        const id = drawState.doc.id;
+        state.drawnTemplates = state.drawnTemplates.filter((t) => t.id !== id);
+        saveDrawnTemplatesToStorage();
+        if (currentTemplate.id === id) {
+          currentTemplate = cloneObj(BUILTIN_TEMPLATES[0]);
+          saveActiveTemplateId(currentTemplate.id);
+        }
+        drawState.doc = createEmptyDrawDoc();
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        populateTemplateSelect();
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.drawClearBtn.addEventListener("click", () => {
+        if (drawState.doc.elements.length === 0) return;
+        pushDrawHistory();
+        drawState.doc.elements = [];
+        drawState.selectedId = null;
+        drawState.selectedCells = [];
+        renderDrawBoard();
+        syncDrawInspector();
+      });
+
+      el.drawExportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(drawState.doc, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safe = (drawState.doc.name || "drawn-slip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.href = url;
+        a.download = `${safe || "drawn-slip"}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      el.drawImportBtn.addEventListener("click", () => el.drawImportInput.click());
+      el.drawImportInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await readFileAsText(file));
+          if (!parsed || !Array.isArray(parsed.elements)) throw new Error("Missing elements array");
+          drawState.doc = {
+            ...parsed,
+            id: parsed.id || `drawn-${Date.now()}`,
+            name: parsed.name || "Imported Drawing",
+            layoutType: "drawn",
+            isDrawn: true,
+            isCustom: true,
+            aspectLayout: DRAW_ASPECT_SIZES[parsed.aspectLayout] ? parsed.aspectLayout : "layout-4"
+          };
+          drawState.history = [];
+          drawState.future = [];
+          drawState.selectedId = null;
+          drawState.selectedCells = [];
+          syncUndoRedoBtns();
+          renderDrawBoard();
+          syncDrawInspector();
+        } catch (err) {
+          el.statusAudit.textContent = "Invalid drawn slip JSON file.";
+        }
+        e.target.value = "";
+      });
+
+      // Keyboard Shortcuts (active only in Draw mode and outside text inputs)
+      window.addEventListener("keydown", (e) => {
+        if (state.sidebarMode !== "draw") return;
+        if (e.target.closest("input, textarea, select") || e.target.isContentEditable) return;
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) {
+          e.preventDefault();
+          undoDraw();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) {
+          e.preventDefault();
+          redoDraw();
+          return;
+        }
+        if (k === "delete" || k === "backspace") {
+          if (drawState.selectedId) {
+            e.preventDefault();
+            el.inspDeleteBtn.click();
+          }
+          return;
+        }
+        const toolMap = { v: "select", r: "box", l: "line", t: "table", x: "text", p: "pen", e: "eraser" };
+        if (toolMap[k]) setDrawTool(toolMap[k]);
+        else if (k === "i") el.drawImageInput.click();
+      });
+
+      // Restore saved preferences, custom presets & drawn templates on startup
       loadSavedPrefs();
+      loadCustomTemplatesFromStorage();
+      loadDrawnTemplatesFromStorage();
+      populateDrawChipsAndBindings();
+      populateDrawnTemplateSelect();
+      try {
+        const savedTplId = localStorage.getItem(ACTIVE_TEMPLATE_KEY);
+        const found = savedTplId ? findTemplateById(savedTplId) : null;
+        if (found) currentTemplate = cloneObj(found);
+      } catch (e) { /* ignore */ }
       syncLayoutSegmented();
       syncRoundingUI();
       syncUanInputFromFilter();
+      syncDesignerControlsFromTemplate();
+      syncUndoRedoBtns();
     })();
   </script>
 </body>
