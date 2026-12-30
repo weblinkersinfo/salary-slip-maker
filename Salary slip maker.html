@@ -1,0 +1,3572 @@
+<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>वेतन चिठ्ठी (Wage Slip) — Maharashtra Form V (Rule 44)</title>
+
+  <!--
+    SheetJS (xlsx.full.min.js) via CDN for .xlsx, .xls, .ods, .csv, .tsv parsing.
+    For 100% offline use: download xlsx.full.min.js into the same folder as Salary slip maker.html
+    and replace the src below with: src="./xlsx.full.min.js"
+    (Mammoth.js for .docx and PDF.js for .pdf are lazy-loaded on demand in the script below.)
+  -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --font-main: Arial, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+      --slip-emphasis: #000000;
+
+      /* Studio Workbench Tokens */
+      --sidebar-bg: #14161a;
+      --sidebar-surface: #1b1e24;
+      --sidebar-surface-hover: #22262e;
+      --sidebar-border: #262930;
+      --sidebar-input-border: #2e333d;
+      --sidebar-text: #f1f5f9;
+      --sidebar-muted: #94a3b8;
+      --sidebar-dim: #64748b;
+
+      --canvas-bg: #e5e7eb;
+      --canvas-dot: #cbd5e1;
+      --topbar-bg: #f8fafc;
+      --topbar-border: #d1d5db;
+
+      --accent-primary: #2563eb;
+      --accent-primary-hover: #1d4ed8;
+      --status-idle: #64748b;
+      --status-ready: #10b981;
+      --status-warn: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background: var(--canvas-bg);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= TWO-PANE WORKBENCH ================= */
+    .workbench {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* ================= LEFT SIDEBAR (HIDDEN ON PRINT) ================= */
+    .controls {
+      width: 320px;
+      flex: 0 0 320px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 13px 14px 11px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-idle);
+      flex-shrink: 0;
+      transition: background-color 180ms ease;
+    }
+
+    .status-dot.is-ready {
+      background: var(--status-ready);
+    }
+
+    .status-dot.is-warn {
+      background: var(--status-warn);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--sidebar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-tag {
+      font-size: 10.5px;
+      color: var(--sidebar-dim);
+      border: 1px solid var(--sidebar-border);
+      padding: 1px 6px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #2e333d #14161a;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sidebar-dim);
+    }
+
+    /* Active File Card */
+    .file-card {
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-card.is-loaded-flash {
+      animation: fileCardFlash 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fileCardFlash {
+      0% {
+        opacity: 0.5;
+        transform: translateY(-3px) scale(0.99);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .file-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sidebar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sheet {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-replace {
+      height: 26px;
+      padding: 0 9px;
+      background: #22262e;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      color: var(--sidebar-text);
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .btn-replace:hover {
+      background: #2b303a;
+    }
+
+    .btn-replace:active {
+      transform: translateY(1px);
+    }
+
+    .sr-only-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .sheet-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--sidebar-border);
+      font-size: 11px;
+      color: var(--sidebar-muted);
+    }
+
+    .sheet-switcher select {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      padding: 2px 6px;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      color: var(--sidebar-text);
+      font-family: var(--font-main);
+      font-size: 11.5px;
+    }
+
+    /* Segmented Control for Layout Mode */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0d0f12;
+      border: 1px solid var(--sidebar-border);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented-control.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      height: 28px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--sidebar-muted);
+      font-family: var(--font-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--sidebar-text);
+      background: #1b1e24;
+    }
+
+    .seg-btn.is-active {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sr-only-select {
+      display: none;
+    }
+
+    /* Sidebar Inputs & 2-Column Metadata Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sidebar-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field input[type="text"],
+    .field select {
+      height: 30px;
+      padding: 4px 8px;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 3px;
+      font-family: var(--font-main);
+      font-size: 12px;
+      color: var(--sidebar-text);
+      background: var(--sidebar-surface);
+      width: 100%;
+      transition: border-color 140ms ease;
+    }
+
+    .field input[type="text"]::placeholder {
+      color: var(--sidebar-dim);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: #1f232b;
+    }
+
+    /* Sticky Sidebar Footer */
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--sidebar-border);
+      background: var(--sidebar-bg);
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--sidebar-input-border);
+      border-radius: 4px;
+      background: var(--sidebar-surface);
+      color: var(--sidebar-text);
+      font-family: var(--font-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms ease, transform 120ms ease, opacity 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--sidebar-surface-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ================= RIGHT PREVIEW CANVAS ================= */
+    .canvas-pane {
+      flex: 1;
+      min-width: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .canvas-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--topbar-border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 3px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+    }
+
+    .metric-pill.warn {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .metric-btn {
+      font-family: var(--font-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 3px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .metric-btn:hover {
+      background: #fef3c7;
+    }
+
+    .metric-btn.ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+      cursor: default;
+    }
+
+    .metric-note {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .reconcile-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      cursor: pointer;
+      user-select: none;
+      margin-top: 2px;
+    }
+
+    .reconcile-row input {
+      accent-color: var(--accent-primary);
+      margin: 0;
+    }
+
+    .print-tip {
+      grid-column: 1 / -1;
+      font-size: 10.5px;
+      color: var(--sidebar-dim);
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 1px;
+    }
+
+    .topbar-pages {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* ================= PREVIEW & ARCHITECTURAL EMPTY STATE ================= */
+    .preview-area {
+      flex: 1;
+      padding: 24px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .empty-state {
+      max-width: 560px;
+      width: 100%;
+      margin: auto;
+      padding: 16px 0;
+    }
+
+    .drop-tray {
+      position: relative;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 36px 28px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .drop-tray:hover {
+      transform: translateY(-2px);
+      border-color: #475569;
+    }
+
+    /* Architectural Corner Brackets */
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #0f172a;
+      border-style: solid;
+      pointer-events: none;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .corner-tl {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .corner-tr {
+      top: -1px;
+      right: -1px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .corner-bl {
+      bottom: -1px;
+      left: -1px;
+      border-width: 0 0 2px 2px;
+    }
+
+    .corner-br {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .drop-tray:hover .corner-tl {
+      transform: translate(-3px, -3px);
+    }
+
+    .drop-tray:hover .corner-tr {
+      transform: translate(3px, -3px);
+    }
+
+    .drop-tray:hover .corner-bl {
+      transform: translate(-3px, 3px);
+    }
+
+    .drop-tray:hover .corner-br {
+      transform: translate(3px, 3px);
+    }
+
+    .drop-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .drop-tray h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .drop-tray p {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .drop-specs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 11px 14px;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .drop-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .drop-browse-btn {
+      height: 32px;
+      padding: 0 16px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+      border-radius: 3px;
+      font-family: var(--font-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .drop-browse-btn:hover {
+      background: #1e293b;
+    }
+
+    .sample-link {
+      background: none;
+      border: 0;
+      padding: 4px 2px;
+      font-family: var(--font-main);
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .sample-link:hover {
+      color: #1d4ed8;
+    }
+
+    /* ================= FULL-WINDOW DRAG OVERLAY ================= */
+    .drag-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(20, 22, 26, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drag-overlay.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .drag-overlay-box {
+      position: relative;
+      width: min(520px, 100%);
+      padding: 44px 32px;
+      border: 1.5px dashed #64748b;
+      background: #14161a;
+      text-align: center;
+      color: #f1f5f9;
+    }
+
+    .drag-overlay .corner {
+      border-color: #3b82f6;
+      width: 18px;
+      height: 18px;
+    }
+
+    .drag-overlay.is-visible .corner-tl {
+      animation: bracketPulseTL 1.2s ease-in-out infinite alternate;
+    }
+
+    .drag-overlay.is-visible .corner-tr {
+      animation: bracketPulseTR 1.2s ease-in-out infinite alternate;
+    }
+
+    .drag-overlay.is-visible .corner-bl {
+      animation: bracketPulseBL 1.2s ease-in-out infinite alternate;
+    }
+
+    .drag-overlay.is-visible .corner-br {
+      animation: bracketPulseBR 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes bracketPulseTL {
+      from {
+        transform: translate(0, 0);
+        opacity: 0.75;
+      }
+
+      to {
+        transform: translate(-4px, -4px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes bracketPulseTR {
+      from {
+        transform: translate(0, 0);
+        opacity: 0.75;
+      }
+
+      to {
+        transform: translate(4px, -4px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes bracketPulseBL {
+      from {
+        transform: translate(0, 0);
+        opacity: 0.75;
+      }
+
+      to {
+        transform: translate(-4px, 4px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes bracketPulseBR {
+      from {
+        transform: translate(0, 0);
+        opacity: 0.75;
+      }
+
+      to {
+        transform: translate(4px, 4px);
+        opacity: 1;
+      }
+    }
+
+    .drag-overlay-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #f8fafc;
+    }
+
+    .drag-overlay-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    /* ================= A4 PAGE & PAGINATION ================= */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      display: grid;
+      page-break-after: always;
+      break-after: page;
+      animation: fadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @media (max-width: 960px) {
+      .workbench {
+        flex-direction: column;
+      }
+
+      .controls {
+        width: 100%;
+        flex: none;
+        height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--sidebar-border);
+      }
+
+      .canvas-pane {
+        min-height: 60vh;
+      }
+    }
+
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Layout 4: 2x2 grid */
+    .a4-page.layout-4 {
+      padding: 4.5mm;
+      gap: 4mm;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Layout 2: 1x2 stack */
+    .a4-page.layout-2 {
+      padding: 4.5mm 7mm;
+      gap: 4mm;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Layout 1: Full A4 */
+    .a4-page.layout-1 {
+      padding: 10mm 12mm;
+      gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* ================= FORM V WAGE SLIP ================= */
+    .slip {
+      border: 1.5px solid #000;
+      background: #fff;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+
+    .slip-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .slip-table th,
+    .slip-table td {
+      border: 1px solid #000;
+      vertical-align: middle;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    /* 4-column proportions */
+    .col-sr {
+      width: 7%;
+    }
+
+    .col-label {
+      width: 44%;
+    }
+
+    .col-val1 {
+      width: 32%;
+    }
+
+    .col-val2 {
+      width: 17%;
+    }
+
+    .slip-title {
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .slip-title .form-line {
+      display: block;
+    }
+
+    .c-center {
+      text-align: center;
+    }
+
+    .c-right {
+      text-align: right;
+    }
+
+    .c-left {
+      text-align: left;
+    }
+
+    .b {
+      font-weight: 700;
+    }
+
+    .em,
+    .red,
+    .slip .em,
+    .slip .red {
+      color: var(--slip-emphasis);
+      font-weight: 700;
+    }
+
+    .slip-footer {
+      text-align: right;
+      font-weight: 700;
+      color: #000;
+      line-height: 1.2;
+      white-space: normal;
+      overflow-wrap: break-word;
+      margin-top: auto;
+    }
+
+    /* ---------- Scaling per Layout Mode ---------- */
+    /* 4 Slips / Page */
+    .layout-4 .slip {
+      padding: 2mm 2.2mm 1.8mm;
+    }
+
+    .layout-4 .slip-table th,
+    .layout-4 .slip-table td {
+      font-size: 7.4pt;
+      line-height: 1.15;
+      padding: 1.4px 3.5px;
+    }
+
+    .layout-4 .slip-title {
+      font-size: 8.2pt;
+      padding: 2.5px 4px !important;
+      line-height: 1.18;
+    }
+
+    .layout-4 .slip-footer {
+      font-size: 7.2pt;
+      padding: 2.5mm 1.5px 0.5mm;
+    }
+
+    .layout-4 .slip.is-compact {
+      padding: 1.3mm 1.8mm 1.2mm;
+    }
+
+    .layout-4 .slip.is-compact .slip-table th,
+    .layout-4 .slip.is-compact .slip-table td {
+      font-size: 6.4pt;
+      line-height: 1.08;
+      padding: 0.9px 2.8px;
+    }
+
+    .layout-4 .slip.is-compact .slip-title {
+      font-size: 7.2pt;
+      padding: 1.5px 3px !important;
+      line-height: 1.1;
+    }
+
+    .layout-4 .slip.is-compact .slip-footer {
+      font-size: 6.5pt;
+      padding: 1.5mm 1.5px 0.3mm;
+    }
+
+    /* 2 Slips / Page */
+    .layout-2 .slip {
+      padding: 2mm 4mm 1.8mm;
+    }
+
+    .layout-2 .slip-table th,
+    .layout-2 .slip-table td {
+      font-size: 7.8pt;
+      line-height: 1.15;
+      padding: 1.6px 6px;
+    }
+
+    .layout-2 .slip-title {
+      font-size: 8.8pt;
+      padding: 2.5px 6px !important;
+      line-height: 1.18;
+    }
+
+    .layout-2 .col-sr {
+      width: 6%;
+    }
+
+    .layout-2 .col-label {
+      width: 42%;
+    }
+
+    .layout-2 .col-val1 {
+      width: 35%;
+    }
+
+    .layout-2 .col-val2 {
+      width: 17%;
+    }
+
+    .layout-2 .slip-footer {
+      font-size: 8pt;
+      padding: 5mm 2px 0.5mm;
+    }
+
+    /* 1 Slip / Page */
+    .layout-1 .slip {
+      padding: 6mm 7mm 5mm;
+    }
+
+    .layout-1 .slip-table th,
+    .layout-1 .slip-table td {
+      font-size: 11pt;
+      line-height: 1.35;
+      padding: 5.5px 9px;
+    }
+
+    .layout-1 .slip-title {
+      font-size: 13pt;
+      padding: 8px 10px !important;
+      line-height: 1.35;
+    }
+
+    .layout-1 .col-sr {
+      width: 6%;
+    }
+
+    .layout-1 .col-label {
+      width: 42%;
+    }
+
+    .layout-1 .col-val1 {
+      width: 35%;
+    }
+
+    .layout-1 .col-val2 {
+      width: 17%;
+    }
+
+    .layout-1 .slip-footer {
+      font-size: 11pt;
+      padding: 16mm 4px 2mm;
+    }
+
+    /* ================= PRINT MEDIA RULES ================= */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+
+      html,
+      body {
+        width: 210mm;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .controls,
+      .canvas-topbar,
+      .empty-state,
+      .drag-overlay {
+        display: none !important;
+      }
+
+      .workbench,
+      .canvas-pane {
+        display: block !important;
+        background: none !important;
+        background-image: none !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .preview-area {
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        display: block;
+      }
+
+      .a4-page {
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= FULL-WINDOW DRAG OVERLAY ================= -->
+  <div class="drag-overlay" id="dragOverlay" aria-hidden="true">
+    <div class="drag-overlay-box">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+      <p class="drag-overlay-title">Drop Salary File to Generate Slips</p>
+      <p class="drag-overlay-sub">.xlsx · .xls · .ods · .csv · .tsv · .docx · .pdf · .txt · .json · processed locally
+      </p>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <!-- ================= LEFT SIDEBAR (HIDDEN ON PRINT) ================= -->
+    <aside class="controls">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="brand-title">Form V · Wage Slip Studio</span>
+        </div>
+        <span class="brand-tag">Rule 44</span>
+      </div>
+
+      <div class="sidebar-body">
+        <!-- Active File Card -->
+        <div class="sidebar-section">
+          <span class="section-label">Source Workbook</span>
+          <div class="file-card" id="activeFileCard">
+            <div class="file-card-top">
+              <div class="file-meta">
+                <div class="file-name" id="activeFileName">No file loaded</div>
+                <div class="file-sheet" id="statusSheet">Active Sheet: —</div>
+              </div>
+              <button type="button" class="btn-replace" id="browseFileBtn">Select File</button>
+              <input type="file" id="fileInput" class="sr-only-file"
+                accept=".xlsx,.xls,.ods,.csv,.tsv,.docx,.pdf,.txt,.json" />
+            </div>
+            <div class="sheet-switcher" id="sheetSwitcherWrap" style="display:none;">
+              <label for="sheetSelect">Sheet:</label>
+              <select id="sheetSelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layout Mode Segmented Control -->
+        <div class="sidebar-section">
+          <span class="section-label">Page Layout</span>
+          <select id="layoutSelect" class="sr-only-select" aria-label="Layout Mode">
+            <option value="layout-4" selected>4 Slips / Page (2×2 grid)</option>
+            <option value="layout-2">2 Slips / Page (1×2 stack)</option>
+            <option value="layout-1">1 Slip / Page (Full A4)</option>
+          </select>
+          <div class="segmented-control" id="layoutSegmented" role="group" aria-label="Layout Mode">
+            <button type="button" class="seg-btn is-active" data-layout="layout-4">4 / Page</button>
+            <button type="button" class="seg-btn" data-layout="layout-2">2 / Page</button>
+            <button type="button" class="seg-btn" data-layout="layout-1">1 / Page</button>
+          </div>
+        </div>
+
+        <!-- Value Rounding Toggle -->
+        <div class="sidebar-section">
+          <span class="section-label">Value Rounding</span>
+          <div class="segmented-control cols-2" id="roundingSegmented" role="group" aria-label="Value Rounding">
+            <button type="button" class="seg-btn is-active" data-round="decimals">Exact (0.00)</button>
+            <button type="button" class="seg-btn" data-round="whole">Round Figure</button>
+          </div>
+          <label class="reconcile-row" id="reconcileWrap" style="display:none;">
+            <input type="checkbox" id="reconcileToggle" />
+            <span>Reconcile Net = Gross − Ded</span>
+          </label>
+        </div>
+
+        <!-- Worker Filter -->
+        <div class="sidebar-section">
+          <div class="field">
+            <label for="workerFilter">Worker Filter</label>
+            <select id="workerFilter">
+              <option value="__ALL__">All Workers (0)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Batch Metadata -->
+        <div class="sidebar-section">
+          <span class="section-label">Slip Metadata</span>
+          <div class="meta-grid">
+            <div class="field span-2">
+              <label for="metaEstablishment">Establishment (आस्थापनेचे नाव)</label>
+              <input type="text" id="metaEstablishment" placeholder="e.g. M/S. ABC ENTERPRISES" />
+            </div>
+
+            <div class="field span-2">
+              <label for="metaAddress">Address (पत्ता)</label>
+              <input type="text" id="metaAddress" placeholder="e.g. PLOT NO. A-12, MIDC..." />
+            </div>
+
+            <div class="field">
+              <label for="metaIssueDate">Issue Date (तारीख)</label>
+              <input type="text" id="metaIssueDate" placeholder="DD.MM.YYYY" />
+            </div>
+
+            <div class="field">
+              <label for="metaMonthPeriod">Month (कालावधी)</label>
+              <input type="text" id="metaMonthPeriod" placeholder="e.g. Nov-26" />
+            </div>
+
+            <div class="field span-2">
+              <label for="metaWagePeriod">Wage Period (वेतन कालावधी)</label>
+              <input type="text" id="metaWagePeriod" placeholder="01.11.2026 - 30.11.2026" />
+            </div>
+
+            <div class="field">
+              <label for="metaDesignation">Designation (पदनाम)</label>
+              <input type="text" id="metaDesignation" value="UNSKILLED LABOUR" />
+            </div>
+
+            <div class="field">
+              <label for="metaUan">UAN NO.</label>
+              <input type="text" id="metaUan" placeholder="Select worker to edit" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="print-tip">Print: Margins → None · Uncheck Headers &amp; Footers</div>
+        <button type="button" class="btn" id="refreshBtn">Refresh</button>
+        <button type="button" class="btn btn-primary" id="printBtn" disabled>Print / Save PDF</button>
+      </div>
+    </aside>
+
+    <!-- ================= RIGHT PREVIEW CANVAS ================= -->
+    <div class="canvas-pane">
+      <div class="canvas-topbar">
+        <div class="topbar-metrics">
+          <span class="metric-pill" id="statusWorkers">Workers Loaded: 0</span>
+          <span class="metric-note" id="statusUan"></span>
+          <span class="metric-note" id="statusAudit"></span>
+        </div>
+        <div class="topbar-pages" id="statusPages">Pages: 0</div>
+      </div>
+
+      <main class="preview-area" id="previewArea">
+        <section class="empty-state" id="emptyState">
+          <div class="drop-tray" id="dropZoneTray" tabindex="0" role="button" aria-label="Drop or select a salary file">
+            <span class="corner corner-tl"></span>
+            <span class="corner corner-tr"></span>
+            <span class="corner corner-bl"></span>
+            <span class="corner corner-br"></span>
+
+            <div class="drop-kicker">Maharashtra Form V · Rule 44</div>
+            <h2>Drop salary sheet or document here</h2>
+            <p>Click to browse or drag an Excel, ODS, CSV/TSV, Word (.docx), digital PDF, TXT, or JSON file anywhere
+              into the window.</p>
+
+            <div class="drop-specs">
+              <span>1. Supports .xlsx, .xls, .ods, .csv, .tsv, .docx, .pdf (text-based), .txt, and .json</span>
+              <span>2. Auto-detects multi-row headers, merged Deductions (EPF · ESIC · PT), and UAN lookup tabs</span>
+              <span>3. Runs 100% locally in your browser — no uploads, zero server dependency</span>
+            </div>
+
+            <div class="drop-actions">
+              <button type="button" class="drop-browse-btn" id="emptyBrowseBtn">Browse Workbook</button>
+              <button type="button" class="sample-link" id="sampleBtn">Load Sample Preview</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================= STATE ================= */
+      const PREFS_KEY = "formv_wage_slip_prefs_v1";
+      const state = {
+        workbook: null,
+        activeSheetName: "",
+        workers: [],
+        uanMatchedCount: 0,
+        roundMode: "decimals",
+        reconcileRounding: false,
+        metaDirty: {
+          establishment: false,
+          address: false,
+          issueDate: false,
+          monthPeriod: false,
+          wagePeriod: false
+        }
+      };
+
+      /* ================= DOM REFS ================= */
+      const el = {
+        fileInput: document.getElementById("fileInput"),
+        layoutSelect: document.getElementById("layoutSelect"),
+        workerFilter: document.getElementById("workerFilter"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        printBtn: document.getElementById("printBtn"),
+        sampleBtn: document.getElementById("sampleBtn"),
+        metaEstablishment: document.getElementById("metaEstablishment"),
+        metaAddress: document.getElementById("metaAddress"),
+        metaIssueDate: document.getElementById("metaIssueDate"),
+        metaMonthPeriod: document.getElementById("metaMonthPeriod"),
+        metaWagePeriod: document.getElementById("metaWagePeriod"),
+        metaDesignation: document.getElementById("metaDesignation"),
+        metaUan: document.getElementById("metaUan"),
+        statusWorkers: document.getElementById("statusWorkers"),
+        statusSheet: document.getElementById("statusSheet"),
+        statusUan: document.getElementById("statusUan"),
+        statusAudit: document.getElementById("statusAudit"),
+        sheetSwitcherWrap: document.getElementById("sheetSwitcherWrap"),
+        sheetSelect: document.getElementById("sheetSelect"),
+        statusPages: document.getElementById("statusPages"),
+        previewArea: document.getElementById("previewArea"),
+        emptyState: document.getElementById("emptyState"),
+        statusDot: document.getElementById("statusDot"),
+        activeFileCard: document.getElementById("activeFileCard"),
+        activeFileName: document.getElementById("activeFileName"),
+        browseFileBtn: document.getElementById("browseFileBtn"),
+        emptyBrowseBtn: document.getElementById("emptyBrowseBtn"),
+        dropZoneTray: document.getElementById("dropZoneTray"),
+        layoutSegmented: document.getElementById("layoutSegmented"),
+        roundingSegmented: document.getElementById("roundingSegmented"),
+        reconcileWrap: document.getElementById("reconcileWrap"),
+        reconcileToggle: document.getElementById("reconcileToggle"),
+        dragOverlay: document.getElementById("dragOverlay")
+      };
+
+      function loadSavedPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          if (prefs.layout && ["layout-4", "layout-2", "layout-1"].includes(prefs.layout)) {
+            el.layoutSelect.value = prefs.layout;
+          }
+          if (prefs.roundMode && ["decimals", "whole"].includes(prefs.roundMode)) {
+            state.roundMode = prefs.roundMode;
+          }
+          if (typeof prefs.reconcileRounding === "boolean") {
+            state.reconcileRounding = prefs.reconcileRounding;
+            el.reconcileToggle.checked = prefs.reconcileRounding;
+          }
+          if (typeof prefs.designation === "string" && prefs.designation.trim()) {
+            el.metaDesignation.value = prefs.designation.trim();
+          }
+        } catch (e) { /* localStorage unavailable */ }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            layout: el.layoutSelect.value,
+            roundMode: state.roundMode,
+            reconcileRounding: state.reconcileRounding,
+            designation: el.metaDesignation.value.trim()
+          }));
+        } catch (e) { /* localStorage unavailable */ }
+      }
+
+      function syncRoundingUI() {
+        el.roundingSegmented.querySelectorAll(".seg-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.round === state.roundMode);
+        });
+        el.reconcileWrap.style.display = state.roundMode === "whole" ? "flex" : "none";
+      }
+
+      /* ================= UTILITIES ================= */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeSpace(str) {
+        const s = String(str || "");
+        const nfc = s.normalize ? s.normalize("NFC") : s;
+        return nfc
+          .replace(/[\r\n]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function normalizeNameKey(str) {
+        const s = normalizeSpace(str).toUpperCase();
+        try {
+          return s.replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
+        } catch (e) {
+          return s.replace(/[^A-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+        }
+      }
+
+      function round2(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined || val === "") return null;
+        if (typeof val === "number") return Number.isFinite(val) ? val : null;
+        const cleaned = String(val).replace(/[₹,\s]/g, "").trim();
+        if (!cleaned || cleaned === "-" || cleaned === "--") return null;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function formatNum(val, blankIfNull, forceDecimals) {
+        if (val === null || val === undefined || val === "") {
+          return blankIfNull ? "" : "0";
+        }
+        const n = typeof val === "number" ? val : parseNum(val);
+        if (n === null) return blankIfNull ? "" : "0";
+        const useWhole = !forceDecimals && state.roundMode === "whole";
+        const r = useWhole ? (n < 0 ? -Math.round(-n) : Math.round(n)) : round2(n);
+        if (Object.is(r, -0) || r === 0) return "0";
+        return useWhole ? String(r) : Number(r.toFixed(2)).toString();
+      }
+
+      function formatDeductionNum(val) {
+        const formatted = formatNum(val, false);
+        if (!formatted || formatted === "0") return formatted;
+        return formatted.startsWith("-") ? formatted : `-${formatted}`;
+      }
+
+      function formatOptionalDeduction(val) {
+        if (val === null || val === undefined || val === "" || Number(val) === 0) return "";
+        return formatDeductionNum(val);
+      }
+
+      function roundWholeSym(n) {
+        return n < 0 ? -Math.round(-n) : Math.round(n);
+      }
+
+      function getDisplayNumbers(w) {
+        const basic = w.basic;
+        const da = w.da;
+        const basicGross = w.basicGross;
+        const allowances = w.allowances;
+        const overtime = w.overtime;
+        const epf = w.epf;
+        const esic = w.esic;
+        const pt = w.pt;
+        const otherDed = w.otherDed;
+
+        if (state.roundMode === "whole" && state.reconcileRounding) {
+          const rEpf = epf !== null && epf !== undefined ? roundWholeSym(epf) : null;
+          const rEsic = esic !== null && esic !== undefined ? roundWholeSym(esic) : null;
+          const rPt = pt !== null && pt !== undefined ? roundWholeSym(pt) : null;
+          const rOther = otherDed !== null && otherDed !== undefined ? roundWholeSym(otherDed) : null;
+          const hasSubDed = rEpf !== null || rEsic !== null || rPt !== null || rOther !== null;
+          const rTotalDed = hasSubDed
+            ? (Math.abs(rEpf || 0) + Math.abs(rEsic || 0) + Math.abs(rPt || 0) + Math.abs(rOther || 0))
+            : (w.totalDeductions !== null && w.totalDeductions !== undefined ? Math.abs(roundWholeSym(w.totalDeductions)) : null);
+          const rMonthly = w.monthlyPay !== null && w.monthlyPay !== undefined ? roundWholeSym(w.monthlyPay) : null;
+          const rNet = rMonthly !== null ? rMonthly - (rTotalDed || 0) : w.netPay;
+          return {
+            basic, da, basicGross, allowances, overtime,
+            monthlyPay: rMonthly,
+            epf: rEpf, esic: rEsic, pt: rPt, otherDed: rOther,
+            totalDeductions: rTotalDed,
+            netPay: rNet
+          };
+        }
+
+        return {
+          basic, da, basicGross, allowances, overtime,
+          monthlyPay: w.monthlyPay,
+          epf, esic, pt, otherDed,
+          totalDeductions: w.totalDeductions,
+          netPay: w.netPay
+        };
+      }
+
+      function computeSlipMismatch(w) {
+        const d = getDisplayNumbers(w);
+        if (d.monthlyPay === null || d.monthlyPay === undefined || d.netPay === null || d.netPay === undefined) return false;
+        const roundFn = state.roundMode === "whole" ? roundWholeSym : round2;
+        const m = roundFn(d.monthlyPay);
+        const ded = Math.abs(roundFn(d.totalDeductions || 0));
+        const net = roundFn(d.netPay);
+        const tol = state.roundMode === "whole" ? 0.001 : 0.05;
+        return Math.abs((m - ded) - net) > tol;
+      }
+
+      function todayDDMMYYYY() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${dd}.${mm}.${yyyy}`;
+      }
+
+      // Set default Issue Date on initial load
+      el.metaIssueDate.value = todayDDMMYYYY();
+
+      /* ================= WORKSHEET CELL HELPERS ================= */
+      function getSheetRange(ws) {
+        if (!ws || !ws["!ref"]) return { s: { r: 0, c: 0 }, e: { r: -1, c: -1 } };
+        return XLSX.utils.decode_range(ws["!ref"]);
+      }
+
+      function getCellObj(ws, r, c) {
+        return ws[XLSX.utils.encode_cell({ r, c })] || null;
+      }
+
+      // Read text value preserving formatted dates/strings and avoiding scientific notation for long IDs
+      function getCellText(ws, r, c) {
+        const cell = getCellObj(ws, r, c);
+        if (!cell) return "";
+        if (cell.t === "s" || cell.t === "str") {
+          return normalizeSpace(cell.v);
+        }
+        if (cell.t === "n") {
+          const w = cell.w ? String(cell.w).trim() : "";
+          // Prefer formatted display text if it is clean and not scientific/hash-truncated
+          if (w && !/[eE][+-]?\d+/.test(w) && !/^#+$/.test(w)) {
+            return normalizeSpace(w);
+          }
+          // Full non-scientific string for large integers (UAN / Bank A/C)
+          if (Number.isInteger(cell.v) || Math.abs(cell.v) >= 1e7) {
+            return cell.v.toLocaleString("fullwide", { useGrouping: false });
+          }
+          return String(cell.v);
+        }
+        if (cell.t === "d" && cell.v instanceof Date) {
+          if (cell.w && String(cell.w).trim()) {
+            return normalizeSpace(cell.w);
+          }
+          const dd = String(cell.v.getDate()).padStart(2, "0");
+          const mm = String(cell.v.getMonth() + 1).padStart(2, "0");
+          const yyyy = cell.v.getFullYear();
+          return `${dd}.${mm}.${yyyy}`;
+        }
+        return normalizeSpace(cell.w !== undefined ? cell.w : cell.v);
+      }
+
+      // Clean ID-like strings (UAN / Bank A/C) without scientific notation, commas, .0, apostrophes, or spaces
+      function cleanIdString(raw) {
+        let s = String(raw ?? "").trim().replace(/^'+/, "").trim();
+        if (!s) return "";
+        if (/^[+-]?\d+(?:\.\d+)?[eE][+-]?\d+$/.test(s)) {
+          const num = Number(s);
+          if (Number.isFinite(num)) {
+            return Math.round(num).toLocaleString("fullwide", { useGrouping: false });
+          }
+        }
+        s = s.replace(/[,\s]+/g, "");
+        if (/^\d+\.0+$/.test(s)) {
+          s = s.replace(/\.0+$/, "");
+        }
+        return s;
+      }
+
+      // Read ID-like strings (UAN / Bank A/C) safely without commas, scientific notation, or .0
+      function getCellIdText(ws, r, c) {
+        const cell = getCellObj(ws, r, c);
+        if (!cell) return "";
+        if (cell.t === "n") {
+          if (!Number.isFinite(cell.v)) return "";
+          const w = cell.w ? String(cell.w).trim() : "";
+          if (w && /^0\d+$/.test(w)) {
+            return w;
+          }
+          if (Math.abs(cell.v - Math.round(cell.v)) < 1e-6 || Math.abs(cell.v) >= 1e6) {
+            return Math.round(cell.v).toLocaleString("fullwide", { useGrouping: false });
+          }
+          return String(cell.v);
+        }
+        if (cell.t === "s" || cell.t === "str") {
+          return cleanIdString(cell.v);
+        }
+        return cleanIdString(cell.w !== undefined ? cell.w : cell.v);
+      }
+
+      function cleanUanValue(raw) {
+        const s = cleanIdString(raw);
+        if (!s || /^(?:-|0+|N\/?A|NIL|NEW)$/i.test(s)) return "";
+        return s;
+      }
+
+      // Read numeric value from worksheet cell
+      function getCellNumber(ws, r, c) {
+        const cell = getCellObj(ws, r, c);
+        if (!cell) return null;
+        if (cell.t === "n") return Number.isFinite(cell.v) ? cell.v : null;
+        return parseNum(cell.v !== undefined ? cell.v : cell.w);
+      }
+
+      // Build merged header map for a given row range
+      function getMergedTopText(ws, r, c) {
+        const direct = getCellText(ws, r, c);
+        if (direct) return direct;
+        const merges = ws["!merges"] || [];
+        for (let i = 0; i < merges.length; i++) {
+          const m = merges[i];
+          if (r >= m.s.r && r <= m.e.r && c >= m.s.c && c <= m.e.c) {
+            return getCellText(ws, m.s.r, m.s.c);
+          }
+        }
+        return "";
+      }
+
+      /* ================= HEADER & COLUMN DETECTION ================= */
+      const HEADER_PATTERNS = {
+        srNo: /^(SR\.?\s*NO\.?|SL\.?\s*NO\.?|S\.?\s*NO\.?|NO\.?|SERIAL(\s*NO\.?)?|ANUKRAMANK|KRAMANK)$|अनु\.?\s*क्र\.?|अ\.?\s*क्र\.?|अनुक्रमांक|क्रमांक|सी\.?\s*नं\.?|ક્રમ|અનુક્રમ|ক্রম|வரிசை|క్ర\.?\s*సం\.?|ಕ್ರ\.?\s*ಸಂ\.?/i,
+        name: /\b(NAME\s+OF\s+(THE\s+)?EMPLOYEES?|EMPLOYEE\s+NAME|WORKER\s+NAME|EMP\.?\s*NAME|LABOUR\s+NAME|STAFF\s+NAME|FULL\s+NAME|KARMACHARYACHE\s*NAAV|KARMACHARI\s*NAAM|KAAMGAR\s*NAAV)\b|^(NAME|NAAV|NAAM)$|कर्मचाऱ्यां?चे\s*नाव|कामगारां?चे\s*नाव|कर्मचारी\s*(?:का\s*)?नाम|कर्मचारी\s*नाव|मजदूर\s*(?:का\s*)?नाम|श्रमिक\s*(?:का\s*)?नाम|કર્મચારી(?:નું)?\s*નામ|पूर्ण\s*नाव|पूरा\s*नाम|নাম|பெயர்|పేరు|ಹೆಸರು|ਨਾਮ|^नाव$|^नाम$/i,
+        fatherName: /\b(FATHER\s*\/?\s*HUSBAND(\s*NAME)?|FATHER'?S?\s*NAME|HUSBAND'?S?\s*NAME|SPOUSE\s*NAME|CARE\s*OF|S\/O|W\/O|D\/O|C\/O|VADILANCHE|PATICHE|PITA\s*KA\s*NAAM|PATI\s*KA\s*NAAM)\b|वडिलांचे|वडीलांचे|पतीचे|पत्नीचे|पिता(\s*का\s*नाम)?|पति(\s*का\s*नाम)?|अभिभावक|पालक|પિતા|પતિ|পিতার\s*নাম|স্বামীর\s*নাম|தந்தை|ತಂದೆ|తండ్రి/i,
+        gender: /^(M\s*\/\s*F|SEX|GENDER|LING)$|लिंग|स्त्री\s*\/\s*पुरुष|पुरुष\s*\/\s*स्त्री|महिला\s*\/\s*पुरुष|पु\s*\/\s*स्त्री|જાતિ|લિંગ/i,
+        designation: /\b(DESIGNATION|POST|CATEGORY|SKILL|TRADE|ROLE|OCCUPATION|DEPARTMENT|DEPT|PADNAM|HUDDA|SHRENI)\b|पदनाम|हुद्दा|श्रेणी|वर्ग|विभाग|હોદ્દો|પદ|পদবী|பதவி|హోదా|ಹುದ್ದೆ|^पद$/i,
+        uan: /\b(?:(?:E?PF)\s+)?U\.?\s*A\.?\s*N\.?(?:\s*(?:NO\.?|NUMBER|ID))?(?=$|[\s.,:/)\]-])|\bUNIVERSAL\s*ACCOUNT\b|यू\.?\s*ए\.?\s*एन\.?|युएएन|यूनिवर्सल\s*अकाउंट/i,
+        bankAc: /\b(BANK\s*A\/?C(\s*NO\.?)?|BANK\s*ACCOUNT(\s*NO\.?)?|A\/?C\s*NO\.?|ACCOUNT\s*NO\.?|ACC\.?\s*NO\.?|BANK\s*NO\.?|BANK\s*KHATE|KHATA\s*NO|KHATE\s*KRAMANK)\b|बँक\s*खाते|बैंक\s*खाता|बँक\s*खात्याचा|खाते\s*क्रमांक|खाता\s*संख्या|खाता\s*नंबर|खाते\s*नं|बँक\s*अ\.?\s*क्र|બેંક\s*ખાતા|ખાતા\s*નંબર|ব্যাংক\s*অ্যাকাউন্ট|வங்கி\s*கணக்கு|బ్యాంక్\s*ఖాతా|ಬ್ಯಾಂಕ್\s*ಖಾತೆ/i,
+        workDays: /\b(WORK(ING)?\s*DAYS?|PRESENT\s*DAYS?|ATTENDANCE|PAID\s*DAYS?|DAYS\s*WORKED|ATTND|UPASTHITI|HAJERI|KAMACHE\s*DIVAS|KAAM\s*KE\s*DIN)\b|^(DAYS|DIVAS)$|उपस्थिती|उपस्थित|हजेरी|हाजिरी|कामाचे\s*दिवस|कामकाजाचे\s*दिवस|काम\s*केलेल[ेयं]?\s*दिवस|काम\s*के\s*दिन|कार्य\s*दिवस|एकूण\s*दिवस|कुल\s*दिन|दिवस|दिन|હાજરી|કામના\s*દિવસ|દિવસ|উপস্থিতি|দিন|நாட்கள்|రోజులు|ದಿನಗಳು/i,
+        basicGross: /\b(BASIC\s*GROSS|WAGE\s*RATE|RATE\s*TOTAL|TOTAL\s*RATE|GROSS\s*RATE|MINIMUM\s*WAGE|FIXED\s*GROSS|TOTAL\s*SALARY\s*RATE|RATE\s*OF\s*WAGES|VETANACHA\s*DAR|VETAN\s*DAR|EKOON\s*DAR)\b|BASICGROSS|वेतनाचा\s*दर|एकूण\s*दर|मुलभूत\s*एकूण|मूलभूत\s*कुल|मजुरी\s*दर|वेतन\s*दर|निर्धारित\s*वेतन|किमान\s*वेतन|न्यूनतम\s*वेतन|મૂળ\s*કુલ|પગાર\s*દર/i,
+        basic: /\bBASIC(?:\s*(?:WAGE|PAY|SALARY|RATE))?\b|\b(BASIC|MULBHUT|MOOL\s*VETAN|MOOL\s*PAGAR)|मुलभूत|मूलभूत|मूळ\s*वेतन|मूल\s*वेतन|मूळ\s*पगार|बेसिक|મૂળ\s*પગાર|મૂળ\s*વેતન|બેઝિક|মূল\s*বেতন|அடிப்படை|మూల\s*వేతనం|ಮೂಲ\s*ವೇತನ/i,
+        da: /\b(SPL\.?\s*ALLOW(ANCE)?|SPECIAL\s*ALLOW(ANCE)?|V\.?\s*D\.?\s*A\.?|D\.?\s*A\.?|DEARNESS(\s*ALLOW(ANCE)?)?|MAHAGAI|MAHANGAI)\b|SPLALLOW|विशेष\s*भत्ता|महागाई(\s*भत्ता)?|महंगाई(\s*भत्ता)?|મોંઘવારી|মহার্ঘ\s*ভাতা|அகவிலைப்படி|కరువు\s*భత్యం|ತುಟ್ಟಿ\s*ಭತ್ಯೆ/i,
+        allowances: /\b(OTHER\s*ALLOW(ANCE)?|CONVEYANCE|WASHING|H\.?\s*R\.?\s*A\.?|HOUSE\s*RENT|MISC\s*ALLOW(ANCE)?)\b|इतर\s*भत्ते|अन्य\s*भत्ता|मकान\s*किराया|प्रवास\s*भत्ता|^भत्ते$/i,
+        overtime: /\b(OVER\s*TIME|O\.?\s*T\.?(\s*(PAY|WAGES?|AMT|AMOUNT))?)\b|अतिकालिक|ओव्हरटाईम|ओवरटाइम/i,
+        monthlyPay: /\b(MONTHLY\s*PAY|GROSS\s*PAY(ABLE)?|GROSS\s*WAGES?|GROSS\s*SALARY|TOTAL\s*EARNING|EARNED\s*GROSS|GROSS\s*EARNINGS?|PAYABLE\s*WAGES|EARNED\s*SALARY|EKOON\s*PRADEY|KUL\s*VETAN|MASIK\s*VETAN|EKOON\s*PAGAR)\b|एकूण\s*प्रदेय|प्रदेय\s*वेतन|प्रदान\s*देय\s*वेतन|देय\s*वेतन|सकल\s*वेतन|कुल\s*वेतन|एकूण\s*वेतन|एकूण\s*पगार|मासिक\s*वेतन|मासिक\s*पगार|કુલ\s*પગાર|માસિક\s*પગાર|মোট\s*বেতন|மொத்த\s*சம்பளம்|మొత్తం\s*జీతం|ಒಟ್ಟು\s*ವೇತನ/i,
+        epf: /\b(E\.?\s*P\.?\s*F\.?|P\.?\s*F\.?|PROVIDENT\s*FUND)\b|ई\.?\s*पी\.?\s*एफ\.?|ईपीएफ|पी\.?\s*एफ\.?|पीएफ|भविष्य\s*निधी|भविष्य\s*निधि|प्रॉव्हिडंट\s*फंड|પીએફ|ભવિષ્ય\s*નિધિ/i,
+        esic: /\b(E\.?\s*S\.?\s*I\.?\s*C\.?|E\.?\s*S\.?\s*I\.?|STATE\s*INSURANCE)\b|ई\.?\s*एस\.?\s*आय\.?\s*सी\.?|ईएसआयसी|ई\.?\s*एस\.?\s*आय\.?|ईएसआय|राज्य\s*विमा|कर्मचारी\s*राज्य\s*बीमा/i,
+        pt: /\b(P\.?\s*T\.?|PROF(ESSIONAL)?\s*TAX)\b|पी\.?\s*टी\.?|पीटी|व्यवसाय\s*कर|व्यावसायिक\s*कर|प्रोफेशनल\s*टॅक्स|प्रोफेशनल\s*टैक्स|વ્યવસાય\s*વેરો/i,
+        otherDed: /\b(OTHER\s*DED(UCTION)?S?|ADVANCE|LOAN|L\.?\s*W\.?\s*F\.?|T\.?\s*D\.?\s*S\.?|FINE)\b|इतर\s*कपात|अन्य\s*कपात|अन्य\s*कटौती|अग्रिम|उचल|वसुली/i,
+        deductionsGroup: /\b(DEDUCTIONS?|KAPAT|KAPATI|KATOTI)\b|एकूण\s*कपाती|कपाती|कपात|कटौती|कटौतियाँ|वजावट|કપાત/i,
+        totalDeductions: /\b(EMPLOYEE\s*DEDUCTION|TOTAL\s*DEDUCTIONS?|DEDUCTION\s*TOTAL|EKOON\s*KAPATI|KUL\s*KATOTI)\b|एकूण\s*कपाती|एकूण\s*कपात|कुल\s*कटौती|एकूण\s*वजावट|कर्मचारी\s*कपात|કુલ\s*કપાત|মোট\s*কর্তন|மொத்த\s*பிடித்தம்|మొత్తం\s*కోతలు|ಒಟ್ಟು\s*ಕಡಿತ/i,
+        netPay: /\b(NET\s*PAY(ABLE)?|NET\s*SALARY|NET\s*WAGES?|NET\s*AMOUNT|TAKE\s*HOME|IN\s*HAND|NIVVAL|SHUDDH\s*VETAN|NIVVAL\s*RAKKAM)\b|^NET$|निव्वळ(\s*रक्कम|\s*वेतन)?|प्रदान\s*केलेली|शुद्ध\s*वेतन|हातात\s*मिळणारा|नकद\s*भुगतान|देय\s*निव्वळ|ચોખ્ખો\s*પગાર|ચોખ્ખી\s*રકમ|নিট\s*বেতন|நிகர\s*சம்பளம்|నికర\s*జీతం|ನಿವ್ವಳ\s*ವೇತನ/i,
+        issueDate: /\b(ISSUE\s*DATE|DATE\s*OF\s*ISSUE|PAYMENT\s*DATE)\b|वेतन\s*दिल्याची\s*तारीख|दिल्याची\s*तारीख|भुगतान\s*तिथि|वेतन\s*भुगतान\s*दिनांक|दिनांक|તારીખ/i,
+        establishment: /\b(ESTABLISHMENT(?:\s*NAME)?|COMPANY(?:\s*NAME)?)\b|आस्थापनेचे\s*नाव|कंपनीचे\s*नाव|संस्था\s*का\s*नाम/i,
+        address: /\b(ADDRESS|LOCATION)\b|पत्ता|पता|સરનામું/i,
+        monthPeriod: /\b(MONTH(?:\s*PERIOD)?)\b|कालावधी|माह|महिना|મહિનો/i,
+        wagePeriod: /\b(WAGE\s*PERIOD|PAY\s*PERIOD)\b|वेतन\s*कालावधी|વેતન\s*સમયગાળો/i
+      };
+
+      function isLikelyDataRow(ws, r, range) {
+        let numericCount = 0;
+        let hasLongId = false;
+        let hasSmallSr = false;
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const cell = getCellObj(ws, r, c);
+          if (!cell) continue;
+          if (cell.t === "n" && Number.isFinite(cell.v)) {
+            if (cell.v >= 1 && cell.v <= 9999 && c <= range.s.c + 1) hasSmallSr = true;
+            if (Math.abs(cell.v) >= 1e8) hasLongId = true;
+            if (Math.abs(cell.v) >= 10) numericCount++;
+          }
+        }
+        return (hasSmallSr && numericCount >= 3) || (hasLongId && numericCount >= 2);
+      }
+
+      function detectHeaderInfo(ws) {
+        const range = getSheetRange(ws);
+        const maxScanRow = Math.min(range.e.r, 30);
+        let best = null;
+        let fallbackBest = null;
+
+        for (let r = range.s.r; r <= maxScanRow; r++) {
+          let hasName = false;
+          let score = 0;
+
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const txt = getCellText(ws, r, c).toUpperCase().replace(/[\s:\-–—]+$/g, "");
+            if (!txt) continue;
+            const compact = txt.replace(/\s+/g, "");
+            const isNonWorkerNameHeader =
+              HEADER_PATTERNS.fatherName.test(txt) ||
+              HEADER_PATTERNS.fatherName.test(compact) ||
+              HEADER_PATTERNS.establishment.test(txt) ||
+              HEADER_PATTERNS.establishment.test(compact) ||
+              /कपात|वजावट|कटौती|विमा|बीमा|क्रमांक|DEDUCTION|INSURANCE/i.test(txt);
+
+            if (!isNonWorkerNameHeader && (HEADER_PATTERNS.name.test(txt) || HEADER_PATTERNS.name.test(compact))) {
+              hasName = true;
+              score += 10;
+            }
+            if (isNonWorkerNameHeader) score += 2;
+            if (HEADER_PATTERNS.srNo.test(txt) || HEADER_PATTERNS.srNo.test(compact)) score += 3;
+            if (HEADER_PATTERNS.basic.test(txt) || HEADER_PATTERNS.basic.test(compact)) score += 3;
+            if (HEADER_PATTERNS.basicGross.test(txt) || HEADER_PATTERNS.basicGross.test(compact)) score += 3;
+            if (HEADER_PATTERNS.workDays.test(txt) || HEADER_PATTERNS.workDays.test(compact)) score += 3;
+            if (HEADER_PATTERNS.netPay.test(txt) || HEADER_PATTERNS.netPay.test(compact)) score += 3;
+            if (HEADER_PATTERNS.monthlyPay.test(txt) || HEADER_PATTERNS.monthlyPay.test(compact)) score += 3;
+            if (HEADER_PATTERNS.totalDeductions.test(txt) || HEADER_PATTERNS.totalDeductions.test(compact)) score += 3;
+            if (HEADER_PATTERNS.designation.test(txt) || HEADER_PATTERNS.designation.test(compact)) score += 2;
+            if (HEADER_PATTERNS.bankAc.test(txt) || HEADER_PATTERNS.bankAc.test(compact)) score += 2;
+            if (HEADER_PATTERNS.uan.test(txt) || HEADER_PATTERNS.uan.test(compact)) score += 2;
+            if (
+              HEADER_PATTERNS.epf.test(txt) || HEADER_PATTERNS.epf.test(compact) ||
+              HEADER_PATTERNS.esic.test(txt) || HEADER_PATTERNS.esic.test(compact) ||
+              HEADER_PATTERNS.pt.test(txt) || HEADER_PATTERNS.pt.test(compact) ||
+              HEADER_PATTERNS.deductionsGroup.test(txt) || HEADER_PATTERNS.deductionsGroup.test(compact)
+            ) score += 2;
+            if (
+              HEADER_PATTERNS.da.test(txt) || HEADER_PATTERNS.da.test(compact) ||
+              HEADER_PATTERNS.gender.test(txt) || HEADER_PATTERNS.gender.test(compact)
+            ) score += 2;
+          }
+
+          if (hasName && score >= 13) {
+            if (!best || score > best.score) {
+              best = { row: r, score };
+            }
+          } else if (score >= 10 && !isLikelyDataRow(ws, r, range)) {
+            const nextIsData =
+              (r + 1 <= range.e.r && isLikelyDataRow(ws, r + 1, range)) ||
+              (r + 2 <= range.e.r && isLikelyDataRow(ws, r + 2, range));
+            if (nextIsData && (!fallbackBest || score > fallbackBest.score)) {
+              fallbackBest = { row: r, score };
+            }
+          }
+        }
+
+        const chosen = best || fallbackBest;
+        if (!chosen) return null;
+
+        const headerRow = chosen.row;
+        let hasSubHeader = false;
+        let headerRowCount = 1;
+
+        function isSubHeaderRow(r) {
+          if (r > range.e.r || isLikelyDataRow(ws, r, range)) return false;
+          let subMatches = 0;
+          let nonEmpty = 0;
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const txt = getCellText(ws, r, c).toUpperCase().replace(/[\s:\-–—]+$/g, "");
+            if (!txt) continue;
+            const compact = txt.replace(/\s+/g, "");
+            nonEmpty++;
+            if (
+              HEADER_PATTERNS.uan.test(txt) || HEADER_PATTERNS.uan.test(compact) ||
+              HEADER_PATTERNS.epf.test(txt) || HEADER_PATTERNS.epf.test(compact) ||
+              HEADER_PATTERNS.esic.test(txt) || HEADER_PATTERNS.esic.test(compact) ||
+              HEADER_PATTERNS.pt.test(txt) || HEADER_PATTERNS.pt.test(compact) ||
+              HEADER_PATTERNS.basic.test(txt) || HEADER_PATTERNS.basic.test(compact) ||
+              HEADER_PATTERNS.da.test(txt) || HEADER_PATTERNS.da.test(compact) ||
+              /^(NO\.?|DAYS|RS\.?|AMT|AMOUNT|\(\d+\))$/i.test(txt)
+            ) {
+              subMatches++;
+            }
+          }
+          return subMatches >= 1 && nonEmpty > 0;
+        }
+
+        if (isSubHeaderRow(headerRow + 1)) {
+          hasSubHeader = true;
+          headerRowCount = 2;
+          if (isSubHeaderRow(headerRow + 2)) {
+            headerRowCount = 3;
+          }
+        }
+
+        return {
+          headerRow,
+          headerRowCount,
+          dataStartRow: headerRow + headerRowCount,
+          hasSubHeader,
+          score: chosen.score
+        };
+      }
+
+      function mapColumns(ws, headerInfo) {
+        const range = getSheetRange(ws);
+        const hr = headerInfo.headerRow;
+        const sr = headerInfo.hasSubHeader ? hr + 1 : -1;
+        const tr = headerInfo.headerRowCount >= 3 ? hr + 2 : -1;
+
+        const cols = {
+          srNo: -1,
+          name: -1,
+          fatherName: -1,
+          gender: -1,
+          designation: -1,
+          uan: -1,
+          bankAc: -1,
+          workDays: -1,
+          basic: -1,
+          da: -1,
+          allowances: -1,
+          overtime: -1,
+          basicGross: -1,
+          monthlyPay: -1,
+          epf: -1,
+          esic: -1,
+          pt: -1,
+          otherDed: -1,
+          totalDeductions: -1,
+          netPay: -1,
+          issueDate: -1,
+          establishment: -1,
+          address: -1,
+          monthPeriod: -1,
+          wagePeriod: -1
+        };
+
+        const colMeta = [];
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const top = getMergedTopText(ws, hr, c).toUpperCase().replace(/[\s:\-–—]+$/g, "");
+          const sub = sr >= 0 ? getMergedTopText(ws, sr, c).toUpperCase().replace(/[\s:\-–—]+$/g, "") : "";
+          const third = tr >= 0 ? getMergedTopText(ws, tr, c).toUpperCase().replace(/[\s:\-–—]+$/g, "") : "";
+          const combined = normalizeSpace(`${top} ${sub} ${third}`);
+          colMeta.push({ c, top, sub, third, combined });
+        }
+
+        const usedCols = new Set();
+
+        // Helper to find first unassigned matching column against both normal and whitespace-stripped text
+        function findCol(pattern, opts = {}) {
+          let fallback = -1;
+          for (const item of colMeta) {
+            if (!opts.allowReuse && usedCols.has(item.c)) continue;
+            const target = opts.useSubOnly ? item.sub : opts.useTopOnly ? item.top : item.combined;
+            if (!target) continue;
+            const compact = target.replace(/\s+/g, "");
+            if (opts.exclude && (opts.exclude.test(target) || opts.exclude.test(compact))) continue;
+            if (pattern.test(target) || pattern.test(compact)) {
+              if (opts.preferNoEmployer && (/EMPLOYER|नियोक्ता/i.test(target) || /EMPLOYER|नियोक्ता/i.test(compact))) {
+                if (fallback === -1) fallback = item.c;
+                continue;
+              }
+              if (!opts.allowReuse) usedCols.add(item.c);
+              return item.c;
+            }
+          }
+          if (fallback !== -1 && !opts.allowReuse) usedCols.add(fallback);
+          return fallback;
+        }
+
+        cols.srNo = findCol(HEADER_PATTERNS.srNo);
+        cols.fatherName = findCol(HEADER_PATTERNS.fatherName);
+        cols.establishment = findCol(HEADER_PATTERNS.establishment);
+        cols.address = findCol(HEADER_PATTERNS.address);
+        cols.issueDate = findCol(HEADER_PATTERNS.issueDate);
+        cols.wagePeriod = findCol(HEADER_PATTERNS.wagePeriod);
+        cols.monthPeriod = findCol(HEADER_PATTERNS.monthPeriod, { exclude: /वेतन\s*कालावधी|WAGE|PAY\s*PERIOD/i });
+        cols.name = findCol(HEADER_PATTERNS.name, { exclude: /वडिलांचे|वडीलांचे|पतीचे|पत्नीचे|पिता|पति|પિતા|પતિ|आस्थापनेचे|આस्थापनेचे|कंपनीचे|संस्था|कपात|वजावट|कटौती|विमा|बीमा|FATHER|HUSBAND|SPOUSE|COMPANY|ESTABLISHMENT|DEDUCTION/i });
+        cols.gender = findCol(HEADER_PATTERNS.gender);
+        cols.designation = findCol(HEADER_PATTERNS.designation);
+        cols.uan = findCol(HEADER_PATTERNS.uan);
+        // Inspect up to 3 header rows (headerRow, headerRow+1, headerRow+2) for UAN in merged/sub-headers
+        if (cols.uan === -1) {
+          for (let r = hr; r <= Math.min(hr + 2, range.e.r); r++) {
+            if (r > hr && isLikelyDataRow(ws, r, range)) break;
+            for (let c = range.s.c; c <= range.e.c; c++) {
+              if (usedCols.has(c)) continue;
+              const txt = getMergedTopText(ws, r, c).toUpperCase();
+              if (txt && (HEADER_PATTERNS.uan.test(txt) || HEADER_PATTERNS.uan.test(txt.replace(/\s+/g, "")))) {
+                cols.uan = c;
+                usedCols.add(c);
+                break;
+              }
+            }
+            if (cols.uan !== -1) break;
+          }
+        }
+        cols.bankAc = findCol(HEADER_PATTERNS.bankAc);
+        cols.workDays = findCol(HEADER_PATTERNS.workDays);
+
+        // Match BASIC GROSS before BASIC so BASIC GROSS isn't misassigned
+        cols.basicGross = findCol(HEADER_PATTERNS.basicGross);
+        cols.basic = findCol(HEADER_PATTERNS.basic, { exclude: /GROSS|एकूण|कुल|કુલ/i });
+        cols.da = findCol(HEADER_PATTERNS.da, { exclude: /GROSS|TOTAL|एकूण|कुल|કુલ|अन्य|इतर|OTHER|HRA|CONVEYANCE|WASHING|मकान|प्रवास/i });
+        cols.allowances = findCol(HEADER_PATTERNS.allowances, { exclude: /GROSS|TOTAL|महागाई|महंगाई|SPL|SPECIAL|DA/i });
+        cols.overtime = findCol(HEADER_PATTERNS.overtime);
+        cols.monthlyPay = findCol(HEADER_PATTERNS.monthlyPay);
+        cols.totalDeductions = findCol(HEADER_PATTERNS.totalDeductions);
+        cols.netPay = findCol(HEADER_PATTERNS.netPay);
+
+        // Deductions: EPF, ESIC, PT, Other (preferring Employee side over Employer side)
+        cols.epf = findCol(HEADER_PATTERNS.epf, { preferNoEmployer: true });
+        cols.esic = findCol(HEADER_PATTERNS.esic, { preferNoEmployer: true });
+        cols.pt = findCol(HEADER_PATTERNS.pt, { preferNoEmployer: true });
+        cols.otherDed = findCol(HEADER_PATTERNS.otherDed, { exclude: /TOTAL|एकूण|कुल/i });
+
+        // Fallback: if Deductions header exists and spans 3 consecutive columns (EPF, ESIC, PT)
+        if (cols.epf === -1 || cols.esic === -1 || cols.pt === -1) {
+          for (let i = 0; i < colMeta.length; i++) {
+            const item = colMeta[i];
+            if (
+              HEADER_PATTERNS.deductionsGroup.test(item.top) &&
+              !HEADER_PATTERNS.totalDeductions.test(item.top) &&
+              !/EMPLOYER|नियोक्ता/i.test(item.top)
+            ) {
+              const baseCol = item.c;
+              if (cols.epf === -1) cols.epf = baseCol;
+              if (cols.esic === -1 && baseCol + 1 <= range.e.c) cols.esic = baseCol + 1;
+              if (cols.pt === -1 && baseCol + 2 <= range.e.c) cols.pt = baseCol + 2;
+              break;
+            }
+          }
+        }
+
+        // Data-shape fallback when headers use an unrecognized language or custom abbreviation
+        const assignedCols = new Set(Object.values(cols).filter((v) => v >= 0));
+        const sampleEndRow = Math.min(range.e.r, headerInfo.dataStartRow + 12);
+        const genderTokenRe = /^(M|F|MALE|FEMALE|पु|पुरुष|नर|स्त्री|महिला|मादा)$/i;
+
+        function getColSamples(c) {
+          const vals = [];
+          for (let r = headerInfo.dataStartRow; r <= sampleEndRow; r++) {
+            const t = getCellText(ws, r, c);
+            if (!t) continue;
+            if (/^(TOTAL|GRAND\s*TOTAL|एकूण|कुल)/i.test(t)) continue;
+            vals.push({ r, t, id: getCellIdText(ws, r, c) });
+          }
+          return vals;
+        }
+
+        if (cols.srNo === -1) {
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            if (assignedCols.has(c)) continue;
+            const vals = getColSamples(c);
+            if (vals.length >= 2 && vals.every((v, idx) => /^\d+$/.test(v.t) && Number(v.t) === idx + 1)) {
+              cols.srNo = c;
+              assignedCols.add(c);
+              break;
+            }
+          }
+        }
+
+        if (cols.gender === -1) {
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            if (assignedCols.has(c)) continue;
+            const vals = getColSamples(c);
+            if (vals.length >= 1 && vals.every((v) => genderTokenRe.test(v.t))) {
+              cols.gender = c;
+              assignedCols.add(c);
+              break;
+            }
+          }
+        }
+
+        if (cols.uan === -1) {
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            if (assignedCols.has(c)) continue;
+            const vals = getColSamples(c);
+            const nonZero = vals.filter((v) => !/^(?:-|0+|N\/?A|NIL|NEW)$/i.test(v.id));
+            if (nonZero.length >= 1 && nonZero.every((v) => /^\d{12}$/.test(v.id))) {
+              cols.uan = c;
+              assignedCols.add(c);
+              break;
+            }
+          }
+        }
+
+        if (cols.bankAc === -1) {
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            if (assignedCols.has(c)) continue;
+            const vals = getColSamples(c);
+            const nonZero = vals.filter((v) => !/^(?:-|0+|N\/?A|NIL)$/i.test(v.id));
+            if (nonZero.length >= 1 && nonZero.every((v) => /^\d{9,18}$/.test(v.id))) {
+              cols.bankAc = c;
+              assignedCols.add(c);
+              break;
+            }
+          }
+        }
+
+        if (cols.name === -1) {
+          let fallbackNameCol = -1;
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            if (assignedCols.has(c)) continue;
+            const vals = getColSamples(c);
+            const hasLetters = vals.length >= 1 && vals.every((v) => !/^[\d.,\s/-]+$/.test(v.t) && v.t.length >= 3);
+            if (!hasLetters) continue;
+            const hasMultiWord = vals.some((v) => /\s+/.test(v.t));
+            if (hasMultiWord) {
+              cols.name = c;
+              assignedCols.add(c);
+              break;
+            }
+            if (fallbackNameCol === -1) fallbackNameCol = c;
+          }
+          if (cols.name === -1 && fallbackNameCol !== -1) {
+            cols.name = fallbackNameCol;
+            assignedCols.add(fallbackNameCol);
+          }
+        }
+
+        return cols;
+      }
+
+      /* ================= SECONDARY SHEET UAN LOOKUP ================= */
+      function buildUanLookup(wb, excludeSheetName) {
+        const uanMap = new Map();
+        if (!wb) return uanMap;
+
+        for (const sheetName of wb.SheetNames) {
+          if (sheetName === excludeSheetName) continue;
+          const ws = wb.Sheets[sheetName];
+          const range = getSheetRange(ws);
+          if (range.e.r < range.s.r) continue;
+
+          // Scan first 15 rows for NAME and UAN columns
+          let foundHeaderRow = -1;
+          let nameCol = -1;
+          let uanCol = -1;
+
+          const maxScan = Math.min(range.e.r, 15);
+          for (let r = range.s.r; r <= maxScan; r++) {
+            let nCol = -1;
+            let uCol = -1;
+            for (let c = range.s.c; c <= range.e.c; c++) {
+              const txt = getCellText(ws, r, c).toUpperCase();
+              if (!txt) continue;
+              const compact = txt.replace(/\s+/g, "");
+              const isFather = HEADER_PATTERNS.fatherName.test(txt) || HEADER_PATTERNS.fatherName.test(compact);
+              if (nCol === -1 && !isFather && (HEADER_PATTERNS.name.test(txt) || HEADER_PATTERNS.name.test(compact))) nCol = c;
+              if (uCol === -1 && (HEADER_PATTERNS.uan.test(txt) || HEADER_PATTERNS.uan.test(compact))) uCol = c;
+            }
+            if (nCol !== -1 && uCol !== -1) {
+              foundHeaderRow = r;
+              nameCol = nCol;
+              uanCol = uCol;
+              break;
+            }
+          }
+
+          if (foundHeaderRow === -1) continue;
+
+          for (let r = foundHeaderRow + 1; r <= range.e.r; r++) {
+            const rawName = getCellText(ws, r, nameCol);
+            const rawUan = cleanUanValue(getCellIdText(ws, r, uanCol));
+            const key = normalizeNameKey(rawName);
+            if (key && rawUan) {
+              if (!uanMap.has(key)) {
+                uanMap.set(key, rawUan);
+              }
+            }
+          }
+        }
+
+        return uanMap;
+      }
+
+      /* ================= METADATA AUTO-EXTRACTION ================= */
+      const MONTH_MAP = {
+        JAN: 1, JANUARY: 1,
+        FEB: 2, FEBRUARY: 2,
+        MAR: 3, MARCH: 3,
+        APR: 4, APRIL: 4,
+        MAY: 5,
+        JUN: 6, JUNE: 6,
+        JUL: 7, JULY: 7,
+        AUG: 8, AUGUST: 8,
+        SEP: 9, SEPT: 9, SEPTEMBER: 9,
+        OCT: 10, OCTOBER: 10,
+        NOV: 11, NOVEMBER: 11,
+        DEC: 12, DECEMBER: 12
+      };
+
+      const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      function derivePeriodFromMonthText(text) {
+        const match = String(text || "").match(/\b(JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T|TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)\b[\s\-./',]*(\d{2,4})\b/i);
+        if (!match) return null;
+        const mNum = MONTH_MAP[match[1].toUpperCase()];
+        if (!mNum) return null;
+        let yr = parseInt(match[2], 10);
+        if (yr < 100) yr += 2000;
+        const yy = String(yr).slice(-2);
+        const mm = String(mNum).padStart(2, "0");
+        const lastDay = new Date(yr, mNum, 0).getDate();
+        return {
+          monthPeriod: `${MONTH_SHORT[mNum - 1]}-${yy}`,
+          wagePeriod: `01.${mm}.${yr} - ${String(lastDay).padStart(2, "0")}.${mm}.${yr}`
+        };
+      }
+
+      function extractTopMetadata(ws, headerRow, sheetName) {
+        const range = getSheetRange(ws);
+        const lines = [];
+        for (let r = range.s.r; r < headerRow; r++) {
+          const rowTexts = [];
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const t = getCellText(ws, r, c);
+            if (t && !rowTexts.includes(t)) rowTexts.push(t);
+          }
+          if (rowTexts.length > 0) {
+            lines.push(rowTexts.join(" ").trim());
+          }
+        }
+
+        let establishment = "";
+        let address = "";
+        let monthPeriod = "";
+        let wagePeriod = "";
+        let issueDate = "";
+
+        const unmatchedLines = [];
+
+        for (const line of lines) {
+          const upper = line.toUpperCase();
+
+          // Explicit labels (English + Marathi / Hindi)
+          const estMatch = line.match(/^(?:ESTABLISHMENT(?:\s+NAME)?|COMPANY(?:\s+NAME)?|NAME\s+OF\s+ESTABLISHMENT|आस्थापनेचे\s*नाव|कंपनीचे\s*नाव|संस्था\s*का\s*नाम)\s*[:\-]+\s*(.+)$/i);
+          if (estMatch && !establishment) {
+            establishment = estMatch[1].trim();
+            continue;
+          }
+
+          const addrMatch = line.match(/^(?:ADDRESS|SITE\s*ADDRESS|LOCATION|पत्ता|पता)\s*[:\-]+\s*(.+)$/i);
+          if (addrMatch && !address) {
+            address = addrMatch[1].trim();
+            continue;
+          }
+
+          const issueMatch = line.match(/^(?:ISSUE\s*DATE|DATE\s*OF\s*ISSUE|PAYMENT\s*DATE|दिल्याची\s*तारीख|दिनांक)\s*[:\-]+\s*(.+)$/i);
+          if (issueMatch && !issueDate) {
+            issueDate = issueMatch[1].trim();
+            continue;
+          }
+
+          // Wage period range e.g. 01.11.2026 - 30.11.2026 or 01/11/2026 to 30/11/2026
+          const rangeMatch = line.match(/(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s*(?:-|TO|–|—)\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})/i);
+          if (rangeMatch && !wagePeriod) {
+            wagePeriod = `${rangeMatch[1]} - ${rangeMatch[2]}`;
+          }
+
+          // Month period detection
+          const periodInfo = derivePeriodFromMonthText(line);
+          if (periodInfo) {
+            if (!monthPeriod) monthPeriod = periodInfo.monthPeriod;
+            if (!wagePeriod) wagePeriod = periodInfo.wagePeriod;
+          }
+
+          // Skip pure title/period banner lines from becoming Establishment/Address
+          if (
+            /^(SALARY|WAGE|PAYROLL|FORM|REGISTER|SHEET)\b/i.test(upper) ||
+            /\bFOR\s+THE\s+MONTH\b/i.test(upper) ||
+            /^(वेतन\s*पत्रक|पगार\s*पत्रक|वेतन\s*रजिस्टर|नमुना)/i.test(upper)
+          ) {
+            continue;
+          }
+
+          unmatchedLines.push(line);
+        }
+
+        // Fallback heuristics for Establishment and Address from remaining top banner lines
+        for (const line of unmatchedLines) {
+          const upper = line.toUpperCase();
+          const looksLikeAddress = /\b(PLOT|MIDC|ROAD|RD|SECTOR|PHASE|TAL|DIST|PIN|NAGAR|CHOWK|LANE|FLOOR|INDUSTRIAL|ESTATE|MAHARASHTRA|MUMBAI|PUNE|THANE|NASHIK|AURANGABAD|NAGPUR|RAIGAD)\b/i.test(upper);
+
+          if (!establishment && !looksLikeAddress) {
+            establishment = line;
+          } else if (!address) {
+            address = line;
+          }
+        }
+
+        // Fallback check on sheet name for month/year
+        if (!monthPeriod) {
+          const fromSheet = derivePeriodFromMonthText(sheetName);
+          if (fromSheet) {
+            monthPeriod = fromSheet.monthPeriod;
+            if (!wagePeriod) wagePeriod = fromSheet.wagePeriod;
+          }
+        }
+
+        if (establishment) el.metaEstablishment.value = establishment;
+        if (address) el.metaAddress.value = address;
+        if (issueDate) el.metaIssueDate.value = issueDate;
+        if (monthPeriod) el.metaMonthPeriod.value = monthPeriod;
+        if (wagePeriod) el.metaWagePeriod.value = wagePeriod;
+      }
+
+      /* ================= PARSE SALARY SHEET ================= */
+      function extractFatherHusbandName(workerUpperName) {
+        const stripped = normalizeSpace(workerUpperName)
+          .replace(/^(?:MR|MRS|MS|MISS|SMT|SHRI|SH|DR|KUM|LATE)\.?\s+/i, "");
+        const parts = stripped.split(" ").filter(Boolean);
+        if (parts.length >= 3) {
+          return parts.slice(1).join(" ");
+        }
+        return "";
+      }
+
+      function expandGender(raw) {
+        const g = normalizeSpace(raw).toUpperCase();
+        if (!g) return "";
+        if (g === "M" || g === "MALE" || g === "पु" || g === "पु." || g === "पुरुष" || g === "नर") return "MALE";
+        if (g === "F" || g === "FEMALE" || g === "स्त्री" || g === "महिला" || g === "मादा") return "FEMALE";
+        return g;
+      }
+
+      function parseSheetWorkers(ws, headerInfo, cols, uanMap) {
+        const range = getSheetRange(ws);
+        const workers = [];
+        let uanMatchedCount = 0;
+        const colMetaValues = {
+          issueDate: "",
+          establishment: "",
+          address: "",
+          monthPeriod: "",
+          wagePeriod: ""
+        };
+
+        for (let r = headerInfo.dataStartRow; r <= range.e.r; r++) {
+          const srText = cols.srNo >= 0 ? getCellText(ws, r, cols.srNo) : "";
+          const rawName = cols.name >= 0 ? getCellText(ws, r, cols.name) : "";
+          const upperName = normalizeSpace(rawName).toUpperCase();
+
+          // Skip blank rows
+          if (!upperName) continue;
+
+          // Skip TOTAL / SUBTOTAL / Header repeat / Footer signature rows
+          const srUpper = srText.toUpperCase();
+          if (
+            /\b(TOTAL|GRAND\s*TOTAL|SUB\s*TOTAL)\b/i.test(upperName) ||
+            /\b(TOTAL|GRAND\s*TOTAL|SUB\s*TOTAL)\b/i.test(srUpper) ||
+            /^(एकूण|कुल|कुल\s*योग|महायोग|सकल\s*योग|કુલ)$/i.test(upperName) ||
+            /^(एकूण|कुल|कुल\s*योग|महायोग|કુલ)$/i.test(srUpper) ||
+            HEADER_PATTERNS.name.test(upperName) ||
+            /^(PREPARED\s+BY|CHECKED\s+BY|APPROVED\s+BY|AUTHORISED\s+SIGNATORY)$/i.test(upperName)
+          ) {
+            continue;
+          }
+
+          // Father / Husband Name
+          let fatherName = cols.fatherName >= 0 ? getCellText(ws, r, cols.fatherName).toUpperCase() : "";
+          if (!fatherName) {
+            fatherName = extractFatherHusbandName(upperName);
+          }
+
+          // Gender
+          const gender = cols.gender >= 0 ? expandGender(getCellText(ws, r, cols.gender)) : "";
+
+          // Designation (if column exists)
+          const rawDesignation = cols.designation >= 0 ? getCellText(ws, r, cols.designation).toUpperCase() : "";
+
+          // UAN priority: 1) Main sheet UAN column, 2) Secondary sheet lookup
+          let uan = cols.uan >= 0 ? cleanUanValue(getCellIdText(ws, r, cols.uan)) : "";
+          if (!uan) {
+            const matched = uanMap.get(normalizeNameKey(upperName));
+            if (matched) {
+              uan = matched;
+              uanMatchedCount++;
+            }
+          }
+
+          // Bank A/C
+          const bankAc = cols.bankAc >= 0 ? getCellIdText(ws, r, cols.bankAc) : "";
+
+          // Numeric wages & deductions
+          const workDays = cols.workDays >= 0 ? getCellNumber(ws, r, cols.workDays) : null;
+          const basic = cols.basic >= 0 ? getCellNumber(ws, r, cols.basic) : null;
+          let da = cols.da >= 0 ? getCellNumber(ws, r, cols.da) : null;
+          const allowances = cols.allowances >= 0 ? getCellNumber(ws, r, cols.allowances) : null;
+          const overtime = cols.overtime >= 0 ? getCellNumber(ws, r, cols.overtime) : null;
+
+          let basicGross = cols.basicGross >= 0 ? getCellNumber(ws, r, cols.basicGross) : null;
+          if (basicGross === null && (basic !== null || da !== null)) {
+            basicGross = round2((basic || 0) + (da || 0) + (allowances || 0));
+          }
+
+          // Smart math fallback for महागाई भत्ता (DA) when Basic Gross and Basic are present
+          if ((da === null || da === 0) && basicGross !== null && basic !== null && basicGross > basic) {
+            da = round2(basicGross - basic - (allowances || 0));
+            if (da < 0) da = round2(basicGross - basic);
+          }
+
+          const monthlyPay = cols.monthlyPay >= 0 ? getCellNumber(ws, r, cols.monthlyPay) : null;
+          const epf = cols.epf >= 0 ? getCellNumber(ws, r, cols.epf) : null;
+          const esic = cols.esic >= 0 ? getCellNumber(ws, r, cols.esic) : null;
+          const pt = cols.pt >= 0 ? getCellNumber(ws, r, cols.pt) : null;
+          const otherDed = cols.otherDed >= 0 ? getCellNumber(ws, r, cols.otherDed) : null;
+
+          let totalDeductions = cols.totalDeductions >= 0 ? getCellNumber(ws, r, cols.totalDeductions) : null;
+          if (totalDeductions === null && (epf !== null || esic !== null || pt !== null || otherDed !== null)) {
+            totalDeductions = round2((epf || 0) + (esic || 0) + (pt || 0) + (otherDed || 0));
+          }
+
+          let netPay = cols.netPay >= 0 ? getCellNumber(ws, r, cols.netPay) : null;
+          if (netPay === null && monthlyPay !== null) {
+            netPay = round2(monthlyPay - Math.abs(totalDeductions || 0));
+          }
+
+          // Skip stray footnote/legend rows that have no Sr. No. and no numeric wage values
+          if (!srText && workDays === null && basic === null && monthlyPay === null && netPay === null) {
+            continue;
+          }
+
+          const rowIssueDate = cols.issueDate >= 0 ? getCellText(ws, r, cols.issueDate) : "";
+          const rowEstablishment = cols.establishment >= 0 ? getCellText(ws, r, cols.establishment) : "";
+          const rowAddress = cols.address >= 0 ? getCellText(ws, r, cols.address) : "";
+          const rowMonthPeriod = cols.monthPeriod >= 0 ? getCellText(ws, r, cols.monthPeriod) : "";
+          const rowWagePeriod = cols.wagePeriod >= 0 ? getCellText(ws, r, cols.wagePeriod) : "";
+
+          if (!colMetaValues.issueDate && rowIssueDate) colMetaValues.issueDate = rowIssueDate;
+          if (!colMetaValues.establishment && rowEstablishment) colMetaValues.establishment = rowEstablishment;
+          if (!colMetaValues.address && rowAddress) colMetaValues.address = rowAddress;
+          if (!colMetaValues.monthPeriod && rowMonthPeriod) colMetaValues.monthPeriod = rowMonthPeriod;
+          if (!colMetaValues.wagePeriod && rowWagePeriod) colMetaValues.wagePeriod = rowWagePeriod;
+
+          workers.push({
+            id: workers.length,
+            name: upperName,
+            fatherName,
+            gender,
+            rawDesignation,
+            uan,
+            bankAc,
+            workDays,
+            basic,
+            da,
+            allowances,
+            overtime,
+            basicGross,
+            monthlyPay,
+            epf,
+            esic,
+            pt,
+            otherDed,
+            totalDeductions,
+            netPay,
+            issueDate: rowIssueDate,
+            establishment: rowEstablishment,
+            address: rowAddress,
+            monthPeriod: rowMonthPeriod,
+            wagePeriod: rowWagePeriod
+          });
+        }
+
+        return { workers, uanMatchedCount, colMetaValues };
+      }
+
+      function pickBestSalarySheet(wb) {
+        let bestName = wb.SheetNames[0];
+        let bestScore = -1;
+
+        for (const sheetName of wb.SheetNames) {
+          if (/new\s*joining|uan\s*list|summary/i.test(sheetName)) continue;
+          const ws = wb.Sheets[sheetName];
+          const headerInfo = detectHeaderInfo(ws);
+          if (!headerInfo) continue;
+          const cols = mapColumns(ws, headerInfo);
+          let score = headerInfo.score;
+          if (cols.basic !== -1) score += 5;
+          if (cols.netPay !== -1) score += 5;
+          if (cols.monthlyPay !== -1) score += 4;
+          if (cols.workDays !== -1) score += 4;
+          if (score > bestScore) {
+            bestScore = score;
+            bestName = sheetName;
+          }
+        }
+
+        return bestName;
+      }
+
+      function resetMetaFields(keepTodayIssueDate) {
+        el.metaEstablishment.value = "";
+        el.metaAddress.value = "";
+        el.metaIssueDate.value = keepTodayIssueDate ? todayDDMMYYYY() : "";
+        el.metaMonthPeriod.value = "";
+        el.metaWagePeriod.value = "";
+        state.metaDirty = {
+          establishment: false,
+          address: false,
+          issueDate: false,
+          monthPeriod: false,
+          wagePeriod: false
+        };
+      }
+
+      function loadSheet(sheetName, preserveFilter) {
+        const wb = state.workbook;
+        if (!wb || !wb.Sheets[sheetName]) return;
+
+        state.activeSheetName = sheetName;
+        const ws = wb.Sheets[sheetName];
+        const headerInfo = detectHeaderInfo(ws);
+
+        resetMetaFields(true);
+
+        if (!headerInfo) {
+          state.workers = [];
+          state.uanMatchedCount = 0;
+          el.workerFilter.value = "__ALL__";
+          updateWorkerDropdown();
+          syncUanInputFromFilter();
+          updateStatusBar("Could not locate 'Name of Employee' header row in this sheet.");
+          renderSlips();
+          return;
+        }
+
+        extractTopMetadata(ws, headerInfo.headerRow, sheetName);
+        const cols = mapColumns(ws, headerInfo);
+        const uanMap = buildUanLookup(wb, sheetName);
+        const result = parseSheetWorkers(ws, headerInfo, cols, uanMap);
+
+        state.workers = result.workers;
+        state.uanMatchedCount = result.uanMatchedCount;
+
+        if (result.colMetaValues) {
+          if (result.colMetaValues.establishment) el.metaEstablishment.value = result.colMetaValues.establishment;
+          if (result.colMetaValues.address) el.metaAddress.value = result.colMetaValues.address;
+          if (result.colMetaValues.issueDate) el.metaIssueDate.value = result.colMetaValues.issueDate;
+          if (result.colMetaValues.monthPeriod) el.metaMonthPeriod.value = result.colMetaValues.monthPeriod;
+          if (result.colMetaValues.wagePeriod) el.metaWagePeriod.value = result.colMetaValues.wagePeriod;
+        }
+
+        if (!preserveFilter) el.workerFilter.value = "__ALL__";
+        updateWorkerDropdown(preserveFilter);
+        syncUanInputFromFilter();
+        updateStatusBar();
+        renderSlips();
+      }
+
+      /* ================= UI UPDATES & RENDERING ================= */
+      function updateWorkerDropdown(preserveByName) {
+        const prevVal = el.workerFilter.value;
+        const prevOption = preserveByName && el.workerFilter.selectedOptions && el.workerFilter.selectedOptions[0];
+        const prevName = prevOption && prevVal !== "__ALL__" && prevVal !== "__MISSING_UAN__" && prevVal !== "__MATH_MISMATCH__"
+          ? prevOption.textContent
+          : "";
+
+        const missingUanCount = state.workers.filter((w) => !w.uan).length;
+        const mismatchCount = state.workers.filter((w) => computeSlipMismatch(w)).length;
+
+        const options = [`<option value="__ALL__">All Workers (${state.workers.length})</option>`];
+        if (missingUanCount > 0) {
+          options.push(`<option value="__MISSING_UAN__">Missing UAN Only (${missingUanCount})</option>`);
+        }
+        if (mismatchCount > 0) {
+          options.push(`<option value="__MATH_MISMATCH__">Math Diff Only (${mismatchCount})</option>`);
+        }
+        for (const w of state.workers) {
+          options.push(`<option value="${w.id}">${escapeHtml(w.name)}</option>`);
+        }
+        el.workerFilter.innerHTML = options.join("");
+
+        if (prevVal === "__MISSING_UAN__" && missingUanCount > 0) {
+          el.workerFilter.value = "__MISSING_UAN__";
+        } else if (prevVal === "__MATH_MISMATCH__" && mismatchCount > 0) {
+          el.workerFilter.value = "__MATH_MISMATCH__";
+        } else if (prevName) {
+          const match = state.workers.find((w) => w.name === prevName);
+          el.workerFilter.value = match ? String(match.id) : "__ALL__";
+        } else {
+          el.workerFilter.value = "__ALL__";
+        }
+      }
+
+      function updateStatusBar(errorMsg) {
+        el.statusWorkers.textContent = `Workers Loaded: ${state.workers.length}`;
+        el.statusWorkers.classList.toggle("warn", Boolean(errorMsg));
+        el.statusSheet.textContent = `Active Sheet: ${state.activeSheetName || "—"}`;
+
+        el.statusDot.classList.toggle("is-warn", Boolean(errorMsg));
+        el.statusDot.classList.toggle("is-ready", !errorMsg && state.workers.length > 0);
+
+        if (errorMsg) {
+          el.statusUan.innerHTML = escapeHtml(errorMsg);
+          el.statusUan.style.color = "#b91c1c";
+          el.statusAudit.textContent = "";
+          return;
+        }
+
+        if (state.workers.length === 0) {
+          el.statusUan.textContent = "";
+          el.statusUan.style.color = "";
+          el.statusAudit.textContent = "";
+          return;
+        }
+
+        const missingUanWorkers = state.workers.filter((w) => !w.uan);
+        const filledCount = state.workers.length - missingUanWorkers.length;
+        const suffix = state.uanMatchedCount > 0 ? ` (+${state.uanMatchedCount} lookup)` : "";
+        if (missingUanWorkers.length > 0) {
+          el.statusUan.innerHTML = `<button type="button" class="metric-btn" id="jumpMissingUanBtn" title="Click to view/fill missing UAN">UAN Filled: ${filledCount}/${state.workers.length}${escapeHtml(suffix)}</button>`;
+        } else {
+          el.statusUan.innerHTML = `<span class="metric-btn ok">UAN Filled: ${filledCount}/${state.workers.length}${escapeHtml(suffix)}</span>`;
+        }
+        el.statusUan.style.color = "";
+
+        const missingBank = state.workers.filter((w) => !w.bankAc).length;
+        const mathDiffs = state.workers.filter((w) => computeSlipMismatch(w)).length;
+        const totalNet = state.workers.reduce((sum, w) => {
+          const d = getDisplayNumbers(w);
+          const n = d.netPay !== null && d.netPay !== undefined ? d.netPay : 0;
+          return sum + (state.roundMode === "whole" ? roundWholeSym(n) : round2(n));
+        }, 0);
+
+        const auditParts = [];
+        if (missingBank > 0) auditParts.push(`Missing Bank: ${missingBank}`);
+        if (mathDiffs > 0) auditParts.push(`Math Diff: ${mathDiffs}`);
+        auditParts.push(`Total Net: ₹${state.roundMode === "whole" ? Math.round(totalNet) : Number(round2(totalNet).toFixed(2))}`);
+        el.statusAudit.textContent = auditParts.join(" · ");
+        el.statusAudit.style.color = mathDiffs > 0 ? "#b45309" : "#475569";
+      }
+
+      function setActiveFileUI(filename) {
+        el.activeFileName.textContent = filename || "No file loaded";
+        el.browseFileBtn.textContent = filename ? "Replace File" : "Select File";
+        el.activeFileCard.classList.remove("is-loaded-flash");
+        void el.activeFileCard.offsetWidth;
+        el.activeFileCard.classList.add("is-loaded-flash");
+      }
+
+      function syncLayoutSegmented() {
+        const current = el.layoutSelect.value;
+        const buttons = el.layoutSegmented.querySelectorAll(".seg-btn");
+        buttons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.layout === current);
+        });
+      }
+
+      function syncUanInputFromFilter() {
+        const filterVal = el.workerFilter.value;
+        const isSingleWorker = filterVal !== "__ALL__" && filterVal !== "__MISSING_UAN__" && filterVal !== "__MATH_MISMATCH__";
+        if (!isSingleWorker) {
+          el.metaUan.value = "";
+          el.metaUan.disabled = true;
+          el.metaUan.placeholder = state.workers.length > 0 ? "Select 1 worker to edit" : "Load file first";
+        } else {
+          const w = state.workers.find((item) => String(item.id) === filterVal);
+          el.metaUan.disabled = false;
+          el.metaUan.value = w ? w.uan : "";
+          el.metaUan.placeholder = "Enter worker 12-digit UAN";
+        }
+      }
+
+      function buildSlipHtml(w, meta) {
+        const designation = w.rawDesignation || meta.designation;
+        const d = getDisplayNumbers(w);
+        const issueDate = (!state.metaDirty.issueDate && w.issueDate) ? w.issueDate : meta.issueDate;
+        const establishment = (!state.metaDirty.establishment && w.establishment) ? w.establishment : meta.establishment;
+        const address = (!state.metaDirty.address && w.address) ? w.address : meta.address;
+        const monthPeriod = (!state.metaDirty.monthPeriod && w.monthPeriod) ? w.monthPeriod : meta.monthPeriod;
+        const wagePeriod = (!state.metaDirty.wagePeriod && w.wagePeriod) ? w.wagePeriod : meta.wagePeriod;
+        const allowancesText = (d.allowances !== null && d.allowances !== undefined && Number(d.allowances) !== 0)
+          ? formatNum(d.allowances, true)
+          : "";
+        const overtimeText = (d.overtime !== null && d.overtime !== undefined && Number(d.overtime) !== 0)
+          ? formatNum(d.overtime, true)
+          : "";
+        const otherDedText = formatOptionalDeduction(d.otherDed);
+        return `
+          <article class="slip">
+            <table class="slip-table">
+              <colgroup>
+                <col class="col-sr" />
+                <col class="col-label" />
+                <col class="col-val1" />
+                <col class="col-val2" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colspan="4" class="slip-title">
+                    <span class="form-line">नमुना - पाच</span>
+                    <span class="form-line">(नियम ४४ पहा)</span>
+                    <span class="form-line">वेतन चिठ्ठी (WAGE SLIP)</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="b">दिल्याची तारीख:-</td>
+                  <td colspan="2" class="em c-center">${escapeHtml(issueDate)}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="b">आस्थापनेचे नाव:-</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(establishment)}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="b">पत्ता:-</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(address)}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="b">कालावधी:-</td>
+                  <td colspan="2" class="em c-center">${escapeHtml(monthPeriod)}</td>
+                </tr>
+
+                <tr>
+                  <td class="c-center b">१</td>
+                  <td>कर्मचाऱ्याचे नाव:-</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(w.name)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">२</td>
+                  <td>वडिलांचे / पतीचे / नाव</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(w.fatherName)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">३</td>
+                  <td>पदनाम:-</td>
+                  <td class="b c-center">${escapeHtml(designation)}</td>
+                  <td class="b c-center">${escapeHtml(w.gender)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">४</td>
+                  <td>UAN NO.</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(w.uan)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">५</td>
+                  <td>बँक खाते क्रमांक:-</td>
+                  <td colspan="2" class="b c-center">${escapeHtml(w.bankAc)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">६</td>
+                  <td>वेतन कालावधी:-</td>
+                  <td colspan="2" class="em c-center">${escapeHtml(wagePeriod)}</td>
+                </tr>
+
+                <tr>
+                  <td class="c-center b">७</td>
+                  <td colspan="2" class="b c-center">प्रदेय असलेल्या वेतनाचा दर:-</td>
+                  <td class="b c-right">${escapeHtml(formatNum(d.basicGross, false))}</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(क) मुलभूत वेतन</td>
+                  <td class="b c-center">${escapeHtml(formatNum(d.basic, false))}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(ख) महागाई भत्ता</td>
+                  <td class="b c-center">${escapeHtml(formatNum(d.da, false))}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(ग) भत्ते</td>
+                  <td class="b c-center">${escapeHtml(allowancesText)}</td>
+                  <td></td>
+                </tr>
+
+                <tr>
+                  <td class="c-center b">८</td>
+                  <td>एकूण उपस्थित / केलेल्या कामाचे एकक</td>
+                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(w.workDays, false, true))}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">९</td>
+                  <td>अतिकालिक वेतन:-</td>
+                  <td colspan="2" class="b c-right">${escapeHtml(overtimeText)}</td>
+                </tr>
+                <tr>
+                  <td class="c-center b">१०</td>
+                  <td>एकूण प्रदेय वेतन:-</td>
+                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(d.monthlyPay, false))}</td>
+                </tr>
+
+                <tr>
+                  <td class="c-center b">११</td>
+                  <td colspan="2" class="b c-center">एकूण कपाती:-</td>
+                  <td class="em c-right">${escapeHtml(formatDeductionNum(d.totalDeductions))}</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(क) EPF</td>
+                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.epf))}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(ख) ESIC</td>
+                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.esic))}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(ग) PROFESSIONAL TAX</td>
+                  <td class="em c-center">${escapeHtml(formatDeductionNum(d.pt))}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="c-left">(घ) OTHER</td>
+                  <td class="b c-center">${escapeHtml(otherDedText)}</td>
+                  <td></td>
+                </tr>
+
+                <tr>
+                  <td class="c-center b">१२</td>
+                  <td class="b">प्रदान केलेली निव्वळ रक्कम</td>
+                  <td colspan="2" class="em c-right">${escapeHtml(formatNum(d.netPay, false))}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="slip-footer">
+              नियोक्त्याची / वेतन देणाऱ्या अधिकाऱ्याची स्वाक्षरी
+            </div>
+          </article>
+        `;
+      }
+
+      function renderSlips() {
+        const filterVal = el.workerFilter.value;
+        let filtered;
+        if (filterVal === "__ALL__") {
+          filtered = state.workers;
+        } else if (filterVal === "__MISSING_UAN__") {
+          filtered = state.workers.filter((w) => !w.uan);
+        } else if (filterVal === "__MATH_MISMATCH__") {
+          filtered = state.workers.filter((w) => computeSlipMismatch(w));
+        } else {
+          filtered = state.workers.filter((w) => String(w.id) === filterVal);
+        }
+
+        if (filtered.length === 0) {
+          el.previewArea.innerHTML = "";
+          el.previewArea.appendChild(el.emptyState);
+          el.emptyState.style.display = "block";
+          el.printBtn.disabled = true;
+          el.statusPages.textContent = "Pages: 0";
+          return;
+        }
+
+        el.emptyState.style.display = "none";
+        el.printBtn.disabled = false;
+
+        const layoutClass = el.layoutSelect.value;
+        const perPage = layoutClass === "layout-4" ? 4 : layoutClass === "layout-2" ? 2 : 1;
+
+        const meta = {
+          establishment: el.metaEstablishment.value.trim(),
+          address: el.metaAddress.value.trim(),
+          issueDate: el.metaIssueDate.value.trim(),
+          monthPeriod: el.metaMonthPeriod.value.trim(),
+          wagePeriod: el.metaWagePeriod.value.trim(),
+          designation: el.metaDesignation.value.trim() || "UNSKILLED LABOUR"
+        };
+
+        const pagesHtml = [];
+        for (let i = 0; i < filtered.length; i += perPage) {
+          const chunk = filtered.slice(i, i + perPage);
+          const slipsHtml = chunk.map((w) => buildSlipHtml(w, meta)).join("");
+          pagesHtml.push(`<section class="a4-page ${layoutClass}">${slipsHtml}</section>`);
+        }
+
+        el.previewArea.innerHTML = pagesHtml.join("");
+
+        // Auto-compact any slip that overflows its quadrant in 4 / Page mode so signature never clips
+        if (layoutClass === "layout-4") {
+          const slipEls = el.previewArea.querySelectorAll(".slip");
+          for (const slipEl of slipEls) {
+            if (slipEl.scrollHeight > slipEl.clientHeight + 1) {
+              slipEl.classList.add("is-compact");
+            }
+          }
+        }
+
+        el.statusPages.textContent = `Pages: ${pagesHtml.length} (${filtered.length} slip${filtered.length === 1 ? "" : "s"})`;
+      }
+
+      /* ================= UNIVERSAL FILE-TO-GRID ADAPTER ================= */
+      // For 100% offline use: download these files into the same folder as Salary slip maker.html
+      // and replace the URLs below with "./mammoth.browser.min.js", "./pdf.min.js", and "./pdf.worker.min.js".
+      const MAMMOTH_SRC = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";
+      const PDFJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      const PDFJS_WORKER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const SUPPORTED_EXT_RE = /\.(xlsx|xls|ods|csv|tsv|docx|pdf|txt|json)$/i;
+
+      const scriptPromises = {};
+      function ensureScriptLoaded(src, isReadyFn, label) {
+        if (isReadyFn()) return Promise.resolve();
+        if (scriptPromises[src]) return scriptPromises[src];
+        scriptPromises[src] = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = () => (isReadyFn() ? resolve() : reject(new Error(`${label} loaded but did not initialize.`)));
+          s.onerror = () => {
+            delete scriptPromises[src];
+            reject(new Error(`${label} failed to load. Check internet connection or use a local copy.`));
+          };
+          document.head.appendChild(s);
+        });
+        return scriptPromises[src];
+      }
+
+      function readFileAsArrayBuffer(file) {
+        if (file.arrayBuffer) return file.arrayBuffer();
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error("Could not read file."));
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      function readFileAsText(file) {
+        if (file.text) return file.text();
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error("Could not read file."));
+          reader.readAsText(file);
+        });
+      }
+
+      function splitTextToRows(text, forceDelimiter) {
+        const lines = String(text || "").split(/\r?\n/).filter((l) => l.trim() !== "");
+        if (lines.length === 0) return [];
+
+        let delimMode = forceDelimiter || "";
+        if (!delimMode) {
+          const tabCount = lines.filter((l) => l.includes("\t")).length;
+          const pipeCount = lines.filter((l) => l.includes("|")).length;
+          if (tabCount >= Math.max(1, Math.floor(lines.length * 0.3))) {
+            delimMode = "tab";
+          } else if (pipeCount >= Math.max(1, Math.floor(lines.length * 0.3))) {
+            delimMode = "pipe";
+          } else {
+            delimMode = "spaces";
+          }
+        }
+
+        return lines.map((line) => {
+          if (delimMode === "tab") {
+            return line.split("\t").map((c) => normalizeSpace(c));
+          }
+          if (delimMode === "pipe") {
+            const parts = line.split("|").map((c) => normalizeSpace(c));
+            if (parts.length > 1 && parts[0] === "") parts.shift();
+            if (parts.length > 1 && parts[parts.length - 1] === "") parts.pop();
+            return parts;
+          }
+          return line.trim().split(/\s{2,}/).map((c) => normalizeSpace(c));
+        });
+      }
+
+      function htmlTableToSheet(tableEl, prefixRows) {
+        const grid = [];
+        const merges = [];
+        const occupied = [];
+        const rowOffset = prefixRows ? prefixRows.length : 0;
+
+        if (prefixRows && prefixRows.length > 0) {
+          for (const pr of prefixRows) {
+            grid.push(pr.slice());
+          }
+        }
+
+        const trs = Array.from(tableEl.querySelectorAll("tr"));
+        for (let r = 0; r < trs.length; r++) {
+          const targetRow = rowOffset + r;
+          if (!grid[targetRow]) grid[targetRow] = [];
+          if (!occupied[r]) occupied[r] = [];
+
+          let col = 0;
+          const cells = Array.from(trs[r].children).filter((elNode) => elNode.tagName === "TD" || elNode.tagName === "TH");
+          for (const cell of cells) {
+            while (occupied[r][col]) col++;
+            const colspan = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10) || 1);
+            const rowspan = Math.max(1, parseInt(cell.getAttribute("rowspan") || "1", 10) || 1);
+            const text = normalizeSpace(cell.textContent || "");
+
+            grid[targetRow][col] = text;
+
+            if (colspan > 1 || rowspan > 1) {
+              merges.push({
+                s: { r: targetRow, c: col },
+                e: { r: targetRow + rowspan - 1, c: col + colspan - 1 }
+              });
+            }
+
+            for (let dr = 0; dr < rowspan; dr++) {
+              if (!occupied[r + dr]) occupied[r + dr] = [];
+              if (!grid[targetRow + dr]) grid[targetRow + dr] = [];
+              for (let dc = 0; dc < colspan; dc++) {
+                occupied[r + dr][col + dc] = true;
+                if ((dr !== 0 || dc !== 0) && grid[targetRow + dr][col + dc] === undefined) {
+                  grid[targetRow + dr][col + dc] = "";
+                }
+              }
+            }
+            col += colspan;
+          }
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(grid);
+        if (merges.length > 0) ws["!merges"] = merges;
+        return ws;
+      }
+
+      async function parseDocxToWorkbook(file) {
+        await ensureScriptLoaded(MAMMOTH_SRC, () => typeof mammoth !== "undefined", "Mammoth.js");
+        const buf = await readFileAsArrayBuffer(file);
+        const result = await mammoth.convertToHtml({ arrayBuffer: buf });
+        const doc = new DOMParser().parseFromString(result.value || "", "text/html");
+        const tables = Array.from(doc.querySelectorAll("table"));
+
+        const wb = XLSX.utils.book_new();
+
+        // Capture paragraphs above the first table as top metadata rows
+        const topMetaRows = [];
+        const bodyChildren = Array.from(doc.body ? doc.body.children : []);
+        for (const node of bodyChildren) {
+          if (node.tagName === "TABLE" || node.querySelector("table")) break;
+          const rawLines = (node.innerText || node.textContent || "").split(/\r?\n/);
+          for (const line of rawLines) {
+            const clean = normalizeSpace(line);
+            if (clean) topMetaRows.push([clean]);
+          }
+        }
+
+        if (tables.length > 0) {
+          tables.forEach((tbl, idx) => {
+            const ws = htmlTableToSheet(tbl, idx === 0 ? topMetaRows : null);
+            XLSX.utils.book_append_sheet(wb, ws, `Table ${idx + 1}`);
+          });
+        } else {
+          const blocks = Array.from(doc.body ? doc.body.querySelectorAll("p, li, h1, h2, h3, h4, h5, h6") : []);
+          const allText = blocks.length > 0
+            ? blocks.map((b) => normalizeSpace(b.textContent || "")).filter(Boolean).join("\n")
+            : (doc.body ? (doc.body.textContent || "") : "");
+          const rows = splitTextToRows(allText);
+          if (rows.length === 0) {
+            throw new Error("No table or readable salary text found in this Word document.");
+          }
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Word Data");
+        }
+
+        return wb;
+      }
+
+      async function parsePdfToWorkbook(file) {
+        await ensureScriptLoaded(PDFJS_SRC, () => typeof pdfjsLib !== "undefined", "PDF.js");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+
+        const buf = await readFileAsArrayBuffer(file);
+        const bytes = new Uint8Array(buf);
+        const useDisableWorker = window.location.protocol === "file:";
+        const fallbackBytes = useDisableWorker ? null : bytes.slice();
+        let pdf;
+        try {
+          pdf = await pdfjsLib.getDocument({
+            data: bytes,
+            disableWorker: useDisableWorker
+          }).promise;
+        } catch (workerErr) {
+          if (useDisableWorker) throw workerErr;
+          pdf = await pdfjsLib.getDocument({
+            data: fallbackBytes,
+            disableWorker: true
+          }).promise;
+        }
+
+        const allPageRows = [];
+        let totalTextChars = 0;
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const items = [];
+
+          for (const item of content.items || []) {
+            const str = normalizeSpace(item.str);
+            if (!str) continue;
+            totalTextChars += str.length;
+            const tr = item.transform || [1, 0, 0, 1, 0, 0];
+            const fontH = Math.abs(tr[3]) || Math.abs(tr[0]) || 10;
+            items.push({
+              str,
+              x: tr[4],
+              y: tr[5],
+              width: item.width || str.length * fontH * 0.5,
+              fontH
+            });
+          }
+
+          if (items.length === 0) continue;
+
+          // Sort top-to-bottom (y descending in PDF space), then left-to-right (x ascending)
+          items.sort((a, b) => (b.y - a.y) || (a.x - b.x));
+
+          // Cluster items into rows using +-3px y tolerance
+          const rowClusters = [];
+          for (const item of items) {
+            let targetRow = null;
+            for (let i = rowClusters.length - 1; i >= 0; i--) {
+              if (Math.abs(item.y - rowClusters[i].anchorY) <= 3) {
+                targetRow = rowClusters[i];
+                break;
+              }
+              if (rowClusters[i].anchorY - item.y > 6) break;
+            }
+            if (!targetRow) {
+              targetRow = { anchorY: item.y, tokens: [] };
+              rowClusters.push(targetRow);
+            }
+            targetRow.tokens.push(item);
+          }
+
+          // Sort each row left-to-right and merge tight inline text fragments within the same cell
+          for (const rc of rowClusters) {
+            rc.tokens.sort((a, b) => a.x - b.x);
+            const merged = [];
+            for (const tok of rc.tokens) {
+              const prev = merged[merged.length - 1];
+              if (prev) {
+                const prevEnd = prev.x + prev.width;
+                const gap = tok.x - prevEnd;
+                const mergeThreshold = Math.max(4, Math.min(prev.fontH, tok.fontH) * 0.45);
+                if (gap <= mergeThreshold) {
+                  prev.str = normalizeSpace(`${prev.str} ${tok.str}`);
+                  prev.width = Math.max(prev.width, (tok.x + tok.width) - prev.x);
+                  continue;
+                }
+              }
+              merged.push({ ...tok });
+            }
+            allPageRows.push(merged);
+          }
+        }
+
+        if (totalTextChars === 0) {
+          throw new Error("This PDF appears to be a scanned image without selectable text. Please upload a digital PDF, Excel, Word, or CSV file.");
+        }
+
+        // Discover column X-bands from multi-token rows so missing cells don't shift columns left
+        const colBands = [];
+        const denseRows = allPageRows.filter((r) => r.length >= 3);
+        const allDenseTokens = denseRows
+          .flat()
+          .slice()
+          .sort((a, b) => a.x - b.x);
+
+        for (const tok of allDenseTokens) {
+          const tokEnd = tok.x + tok.width;
+          const tokCenter = tok.x + tok.width / 2;
+          let matched = null;
+
+          for (const band of colBands) {
+            const overlap = Math.min(tokEnd, band.maxX) - Math.max(tok.x, band.minX);
+            if (overlap > 2 || Math.abs(tokCenter - band.center) <= 10) {
+              matched = band;
+              break;
+            }
+          }
+
+          if (matched) {
+            matched.minX = Math.min(matched.minX, tok.x);
+            matched.maxX = Math.max(matched.maxX, tokEnd);
+            matched.center = (matched.minX + matched.maxX) / 2;
+          } else {
+            colBands.push({ minX: tok.x, maxX: tokEnd, center: tokCenter });
+          }
+        }
+        colBands.sort((a, b) => a.center - b.center);
+
+        // Reconstruct 2D rows[][]
+        const aoa = [];
+        for (const rowTokens of allPageRows) {
+          if (rowTokens.length <= 2 || colBands.length < 3) {
+            aoa.push(rowTokens.map((t) => t.str));
+            continue;
+          }
+          const gridRow = new Array(colBands.length).fill("");
+          for (const tok of rowTokens) {
+            const tokCenter = tok.x + tok.width / 2;
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            for (let i = 0; i < colBands.length; i++) {
+              const b = colBands[i];
+              const overlap = Math.min(tok.x + tok.width, b.maxX) - Math.max(tok.x, b.minX);
+              const dist = overlap > 0 ? -overlap : Math.abs(tokCenter - b.center);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+              }
+            }
+            gridRow[bestIdx] = gridRow[bestIdx]
+              ? normalizeSpace(`${gridRow[bestIdx]} ${tok.str}`)
+              : tok.str;
+          }
+          aoa.push(gridRow);
+        }
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "PDF Data");
+        return wb;
+      }
+
+      async function parseJsonToWorkbook(file) {
+        const text = await readFileAsText(file);
+        const data = JSON.parse(text);
+        const rows = [];
+        let records = null;
+
+        if (Array.isArray(data)) {
+          if (data.length > 0 && Array.isArray(data[0])) {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "JSON Data");
+            return wb;
+          }
+          records = data;
+        } else if (data && typeof data === "object") {
+          const metaKeys = [
+            ["establishment", "Establishment Name:"],
+            ["establishmentName", "Establishment Name:"],
+            ["company", "Establishment Name:"],
+            ["address", "Address:"],
+            ["monthPeriod", "Month:"],
+            ["wagePeriod", "Wage Period:"],
+            ["issueDate", "Issue Date:"]
+          ];
+          for (const [k, label] of metaKeys) {
+            if (typeof data[k] === "string" && data[k].trim()) {
+              rows.push([`${label} ${data[k].trim()}`]);
+            }
+          }
+          const arrayKey = Object.keys(data).find((k) => Array.isArray(data[k]));
+          if (arrayKey) records = data[arrayKey];
+        }
+
+        if (!Array.isArray(records) || records.length === 0) {
+          throw new Error("JSON must be an array of worker objects (or contain one).");
+        }
+
+        if (Array.isArray(records[0])) {
+          rows.push(...records);
+        } else {
+          const keys = [];
+          for (const obj of records) {
+            if (obj && typeof obj === "object") {
+              for (const k of Object.keys(obj)) {
+                if (!keys.includes(k)) keys.push(k);
+              }
+            }
+          }
+          rows.push(keys);
+          for (const obj of records) {
+            rows.push(keys.map((k) => (obj && obj[k] !== undefined && obj[k] !== null ? obj[k] : "")));
+          }
+        }
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "JSON Data");
+        return wb;
+      }
+
+      async function parseTextToWorkbook(file, ext) {
+        const text = await readFileAsText(file);
+        const rows = splitTextToRows(text, ext === "tsv" ? "tab" : "");
+        if (rows.length === 0) {
+          throw new Error("The text file is empty.");
+        }
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), ext === "tsv" ? "TSV Data" : "Text Data");
+        return wb;
+      }
+
+      async function parseFileToWorkbook(file) {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+        if (ext === "docx") {
+          return parseDocxToWorkbook(file);
+        }
+        if (ext === "pdf") {
+          return parsePdfToWorkbook(file);
+        }
+        if (ext === "json") {
+          return parseJsonToWorkbook(file);
+        }
+        if (ext === "txt") {
+          return parseTextToWorkbook(file, "txt");
+        }
+        if (ext === "tsv") {
+          const buf = await readFileAsArrayBuffer(file);
+          const wb = XLSX.read(new Uint8Array(buf), { type: "array", cellDates: true });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const range = getSheetRange(firstSheet);
+          if (range.e.c - range.s.c < 2) {
+            return parseTextToWorkbook(file, "tsv");
+          }
+          return wb;
+        }
+
+        // .xlsx, .xls, .ods, .csv via SheetJS
+        const buf = await readFileAsArrayBuffer(file);
+        return XLSX.read(new Uint8Array(buf), { type: "array", cellDates: true });
+      }
+
+      async function handleFileUpload(file) {
+        if (!file) return;
+        if (typeof XLSX === "undefined") {
+          updateStatusBar("SheetJS library failed to load. Check internet connection or use a local copy of xlsx.full.min.js.");
+          return;
+        }
+
+        try {
+          el.statusWorkers.textContent = "Parsing file...";
+          el.statusWorkers.classList.remove("warn");
+          el.statusUan.textContent = "";
+          el.statusUan.style.color = "";
+          el.statusAudit.textContent = "";
+
+          const wb = await parseFileToWorkbook(file);
+          state.workbook = wb;
+
+          if (wb.SheetNames.length > 1) {
+            el.sheetSwitcherWrap.style.display = "flex";
+            el.sheetSelect.innerHTML = wb.SheetNames
+              .map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+              .join("");
+          } else {
+            el.sheetSwitcherWrap.style.display = "none";
+          }
+
+          const primarySheet = pickBestSalarySheet(wb);
+          el.sheetSelect.value = primarySheet;
+          loadSheet(primarySheet, false);
+          setActiveFileUI(file.name);
+        } catch (err) {
+          console.error(err);
+          state.workbook = null;
+          state.activeSheetName = "";
+          state.workers = [];
+          state.uanMatchedCount = 0;
+          el.sheetSwitcherWrap.style.display = "none";
+          updateWorkerDropdown();
+          syncUanInputFromFilter();
+          renderSlips();
+          setActiveFileUI("");
+          updateStatusBar(err.message || "Failed to parse file: Invalid format");
+        }
+      }
+
+      /* ================= SAMPLE PREVIEW DATA ================= */
+      function loadSampleData() {
+        el.metaEstablishment.value = "M/S. SHREE GANESH INDUSTRIAL SERVICES";
+        el.metaAddress.value = "PLOT NO. E-42, MIDC CHAKAN, TAL. KHED, DIST. PUNE - 410501";
+        if (!el.metaIssueDate.value) el.metaIssueDate.value = todayDDMMYYYY();
+        el.metaMonthPeriod.value = "Nov-26";
+        el.metaWagePeriod.value = "01.11.2026 - 30.11.2026";
+        el.metaDesignation.value = "UNSKILLED LABOUR";
+
+        state.activeSheetName = "Sample Sheet";
+        state.uanMatchedCount = 1;
+        state.workers = [
+          {
+            id: 0,
+            name: "ANIL MOHAN YADAV",
+            fatherName: "MOHAN YADAV",
+            gender: "MALE",
+            rawDesignation: "",
+            uan: "101234567890",
+            bankAc: "320456789123",
+            workDays: 26,
+            basic: 14500,
+            da: 2500,
+            basicGross: 17000,
+            monthlyPay: 17000,
+            epf: 1800,
+            esic: 128,
+            pt: 200,
+            totalDeductions: 2128,
+            netPay: 14872
+          },
+          {
+            id: 1,
+            name: "SUNITA RAMESH PATIL",
+            fatherName: "RAMESH PATIL",
+            gender: "FEMALE",
+            rawDesignation: "",
+            uan: "101987654321",
+            bankAc: "50100234567890",
+            workDays: 25.5,
+            basic: 14500,
+            da: 2500,
+            basicGross: 17000,
+            monthlyPay: 16673.08,
+            epf: 1800,
+            esic: 125.05,
+            pt: 0,
+            totalDeductions: 1925.05,
+            netPay: 14748.03
+          },
+          {
+            id: 2,
+            name: "SACHIN VILAS SHINDE",
+            fatherName: "VILAS SHINDE",
+            gender: "MALE",
+            rawDesignation: "",
+            uan: "101456789012",
+            bankAc: "09870100045612",
+            workDays: 24,
+            basic: 14500,
+            da: 2500,
+            basicGross: 17000,
+            monthlyPay: 15692.31,
+            epf: 1800,
+            esic: 118,
+            pt: 200,
+            totalDeductions: 2118,
+            netPay: 13574.31
+          },
+          {
+            id: 3,
+            name: "RAJESH KISAN MORE",
+            fatherName: "KISAN MORE",
+            gender: "MALE",
+            rawDesignation: "",
+            uan: "101555666777",
+            bankAc: "602145879632",
+            workDays: 26,
+            basic: 14500,
+            da: 2500,
+            basicGross: 17000,
+            monthlyPay: 17000,
+            epf: 1800,
+            esic: 128,
+            pt: 200,
+            totalDeductions: 2128,
+            netPay: 14872
+          }
+        ];
+        el.sheetSwitcherWrap.style.display = "none";
+        state.workbook = null;
+        resetMetaFields(true);
+        el.metaEstablishment.value = "M/S. SHREE GANESH INDUSTRIAL SERVICES";
+        el.metaAddress.value = "PLOT NO. E-42, MIDC CHAKAN, TAL. KHED, DIST. PUNE - 410501";
+        el.metaMonthPeriod.value = "Nov-26";
+        el.metaWagePeriod.value = "01.11.2026 - 30.11.2026";
+        el.workerFilter.value = "__ALL__";
+        updateWorkerDropdown(false);
+        syncUanInputFromFilter();
+        updateStatusBar();
+        setActiveFileUI("Sample Preview (4 Workers)");
+        renderSlips();
+      }
+
+      /* ================= EVENT LISTENERS ================= */
+      el.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFileUpload(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      el.browseFileBtn.addEventListener("click", () => el.fileInput.click());
+      el.emptyBrowseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        el.fileInput.click();
+      });
+      el.dropZoneTray.addEventListener("click", () => el.fileInput.click());
+      el.dropZoneTray.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          el.fileInput.click();
+        }
+      });
+
+      el.sheetSelect.addEventListener("change", (e) => {
+        loadSheet(e.target.value, true);
+      });
+
+      el.layoutSelect.addEventListener("change", () => {
+        syncLayoutSegmented();
+        savePrefs();
+        renderSlips();
+      });
+
+      el.layoutSegmented.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const nextLayout = btn.dataset.layout;
+        if (nextLayout && el.layoutSelect.value !== nextLayout) {
+          el.layoutSelect.value = nextLayout;
+          syncLayoutSegmented();
+          savePrefs();
+          renderSlips();
+        }
+      });
+
+      el.roundingSegmented.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const nextMode = btn.dataset.round;
+        if (nextMode && state.roundMode !== nextMode) {
+          state.roundMode = nextMode;
+          syncRoundingUI();
+          savePrefs();
+          if (state.workers.length > 0) {
+            updateWorkerDropdown(true);
+            updateStatusBar();
+            renderSlips();
+          }
+        }
+      });
+
+      el.reconcileToggle.addEventListener("change", () => {
+        state.reconcileRounding = el.reconcileToggle.checked;
+        savePrefs();
+        if (state.workers.length > 0) {
+          updateWorkerDropdown(true);
+          updateStatusBar();
+          renderSlips();
+        }
+      });
+
+      el.statusUan.addEventListener("click", (e) => {
+        if (!e.target.closest("#jumpMissingUanBtn")) return;
+        const missing = state.workers.filter((w) => !w.uan);
+        if (missing.length === 1) {
+          el.workerFilter.value = String(missing[0].id);
+          syncUanInputFromFilter();
+          renderSlips();
+          el.metaUan.focus();
+        } else if (missing.length > 1) {
+          el.workerFilter.value = "__MISSING_UAN__";
+          syncUanInputFromFilter();
+          renderSlips();
+        }
+      });
+
+      el.workerFilter.addEventListener("change", () => {
+        syncUanInputFromFilter();
+        renderSlips();
+      });
+      el.refreshBtn.addEventListener("click", renderSlips);
+      el.printBtn.addEventListener("click", () => window.print());
+      el.sampleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        loadSampleData();
+      });
+
+      /* ================= FULL-WINDOW DRAG & DROP ================= */
+      let dragDepth = 0;
+
+      function isFileDrag(e) {
+        return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+      }
+
+      window.addEventListener("dragenter", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        el.dragOverlay.classList.add("is-visible");
+      });
+
+      window.addEventListener("dragover", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      });
+
+      window.addEventListener("dragleave", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          el.dragOverlay.classList.remove("is-visible");
+        }
+      });
+
+      window.addEventListener("drop", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        el.dragOverlay.classList.remove("is-visible");
+
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        const file = files[0];
+        if (!SUPPORTED_EXT_RE.test(file.name)) {
+          updateStatusBar("Unsupported file type. Supported: .xlsx, .xls, .ods, .csv, .tsv, .docx, .pdf, .txt, .json.");
+          return;
+        }
+        handleFileUpload(file);
+      });
+
+      // Debounced live refresh when editing batch metadata inputs
+      let debounceTimer = null;
+      const metaKeyMap = [
+        [el.metaEstablishment, "establishment"],
+        [el.metaAddress, "address"],
+        [el.metaIssueDate, "issueDate"],
+        [el.metaMonthPeriod, "monthPeriod"],
+        [el.metaWagePeriod, "wagePeriod"],
+        [el.metaDesignation, null]
+      ];
+      metaKeyMap.forEach(([input, dirtyKey]) => {
+        input.addEventListener("input", () => {
+          if (dirtyKey) state.metaDirty[dirtyKey] = true;
+          if (!dirtyKey) savePrefs();
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => {
+            if (state.workers.length > 0) renderSlips();
+          }, 150);
+        });
+      });
+
+      el.metaUan.addEventListener("input", () => {
+        const filterVal = el.workerFilter.value;
+        const isSingleWorker = filterVal !== "__ALL__" && filterVal !== "__MISSING_UAN__" && filterVal !== "__MATH_MISMATCH__";
+        if (!isSingleWorker) return;
+        const w = state.workers.find((item) => String(item.id) === filterVal);
+        if (w) w.uan = cleanUanValue(el.metaUan.value);
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          if (state.workers.length > 0) {
+            updateWorkerDropdown(true);
+            updateStatusBar();
+            renderSlips();
+          }
+        }, 150);
+      });
+
+      // Restore saved preferences on startup
+      loadSavedPrefs();
+      syncLayoutSegmented();
+      syncRoundingUI();
+      syncUanInputFromFilter();
+    })();
+  </script>
+</body>
+
+</html>
